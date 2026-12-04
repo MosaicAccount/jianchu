@@ -1,31 +1,13 @@
 {
-  "name": "miniprogram-demo",
+  "name": "jianchu",
   "version": "1.0.0",
-  "description": "WeChat miniprogram demo",
-  "scripts": {
-    "lint": "eslint ."
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/wechat-miniprogram/miniprogram-demo.git"
-  },
-  "author": "wechat-miniprogram",
-  "license": "MIT",
+  "description": "简厨 · 基于 HowToCook 的微信小程序菜谱应用",
   "private": true,
-  "bugs": {
-    "url": "https://github.com/wechat-miniprogram/miniprogram-demo/issues"
+  "scripts": {
+    "build": "node tools/build-data.js",
+    "validate": "node tools/validate.js",
+    "check": "node tools/validate.js"
   },
-  "homepage": "https://github.com/wechat-miniprogram/miniprogram-demo#readme",
-  "devDependencies": {
-    "eslint": "^5.5.0",
-    "eslint-config-airbnb-base": "13.1.0",
-    "eslint-plugin-import": "^2.14.0",
-    "eslint-plugin-node": "^7.0.1",
-    "eslint-plugin-promise": "^4.0.0"
-  },
-  "dependencies": {
-    "miniprogram-barrage": "^1.1.0",
-    "miniprogram-recycle-view": "^0.1.5",
-    "wxml-to-canvas": "^1.1.1"
-  }
+  "keywords": ["miniprogram", "wechat", "recipe", "cook"],
+  "license": "MIT"
 }

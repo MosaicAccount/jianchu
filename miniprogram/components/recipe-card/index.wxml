@@ -1,0 +1,27 @@
+<view class="rc" bindtap="onTap" hover-class="rc-hover" hover-stay-time="60">
+  <view class="rc-thumb">
+    <image
+      wx:if="{{item.img}}"
+      class="rc-img"
+      src="/images/thumbs/{{item.img}}"
+      mode="aspectFill"
+      lazy-load
+    />
+    <view wx:else class="rc-fallback">
+      <text class="rc-emoji">{{catEmoji}}</text>
+    </view>
+  </view>
+
+  <view class="rc-body">
+    <view class="rc-title">{{item.n}}</view>
+
+    <view wx:if="{{showSummary && item.s}}" class="rc-sum">{{item.s}}</view>
+
+    <view class="rc-meta">
+      <text class="lv {{lvClass}}">{{item.d}} 星</text>
+      <text wx:if="{{timeText}}" class="rc-dot">·</text>
+      <text wx:if="{{timeText}}" class="rc-time">{{timeText}}</text>
+      <text wx:if="{{catName}}" class="rc-cat">{{catName}}</text>
+    </view>
+  </view>
+</view>

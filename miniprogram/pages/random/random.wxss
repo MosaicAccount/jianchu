@@ -1,0 +1,227 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #FFF3E8 0%, var(--bg) 42%);
+}
+
+/* ---------- 头部 ---------- */
+
+.head {
+  padding: 40rpx 40rpx 8rpx;
+}
+
+.head-title {
+  font-size: 52rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  color: var(--text);
+}
+
+.head-sub {
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  color: var(--text-3);
+}
+
+/* ---------- 舞台 ---------- */
+
+.stage {
+  padding: 32rpx;
+}
+
+/* 老虎机 */
+
+.slot {
+  height: 560rpx;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20rpx;
+}
+
+.slot-emoji {
+  font-size: 88rpx;
+  line-height: 1;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.slot-name {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: var(--text);
+  min-height: 60rpx;
+}
+
+.slot-hint {
+  font-size: 24rpx;
+  color: var(--text-3);
+}
+
+/* 结果 */
+
+.result {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8rpx 32rpx rgba(90, 70, 50, 0.1);
+  overflow: hidden;
+}
+
+.result-thumb {
+  position: relative;
+  width: 100%;
+  height: 420rpx;
+  background: var(--bg-sunken);
+}
+
+.result-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.result-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #FDF1E7 0%, #F5E3D0 100%);
+}
+
+.result-emoji {
+  font-size: 160rpx;
+  line-height: 1;
+  opacity: 0.7;
+}
+
+.result-cat {
+  position: absolute;
+  top: 24rpx;
+  left: 24rpx;
+  font-size: 22rpx;
+  color: #fff;
+  background: rgba(43, 38, 34, 0.55);
+  backdrop-filter: blur(8rpx);
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+}
+
+.result-body {
+  padding: 28rpx 30rpx 30rpx;
+}
+
+.result-name {
+  font-size: 44rpx;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.result-sum {
+  margin-top: 12rpx;
+  font-size: 25rpx;
+  color: var(--text-2);
+  line-height: 1.6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.result-meta {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 20rpx;
+  flex-wrap: wrap;
+}
+
+.result-time {
+  font-size: 23rpx;
+  color: var(--text-2);
+}
+
+.result-actions {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-top: 28rpx;
+}
+
+.result-btn {
+  flex: 1;
+  height: 88rpx;
+}
+
+.result-fav {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  background: var(--bg-sunken);
+  color: var(--text-3);
+  font-size: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.result-fav-on {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+/* ---------- 筛选 ---------- */
+
+.filters {
+  margin-top: auto;
+  padding: 8rpx 0 40rpx;
+}
+
+.filter-label {
+  padding: 0 40rpx 12rpx;
+  font-size: 23rpx;
+  color: var(--text-3);
+}
+
+.filter-row {
+  white-space: nowrap;
+  padding: 6rpx 0;
+}
+
+.chip {
+  display: inline-block;
+  margin-left: 16rpx;
+  padding: 10rpx 22rpx;
+  font-size: 24rpx;
+  color: var(--text-2);
+  background: var(--card);
+  border-radius: 999rpx;
+  box-shadow: var(--shadow);
+}
+
+.chip:first-child {
+  margin-left: 32rpx;
+}
+
+.chip:last-child {
+  margin-right: 32rpx;
+}
+
+.chip-on {
+  background: var(--brand);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4rpx 14rpx rgba(232, 98, 44, 0.3);
+}

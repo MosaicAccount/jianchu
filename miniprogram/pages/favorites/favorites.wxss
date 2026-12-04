@@ -1,0 +1,25 @@
+.head {
+  padding: 40rpx 32rpx 16rpx;
+  background: linear-gradient(180deg, #FFF6EE 0%, var(--bg) 100%);
+}
+
+.head-title {
+  font-size: 48rpx;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.head-sub {
+  margin-top: 8rpx;
+  font-size: 25rpx;
+  color: var(--text-3);
+}
+
+.list {
+  padding-top: 16rpx;
+}
+
+.empty-btn {
+  margin: 40rpx auto 0;
+  width: 300rpx;
+}

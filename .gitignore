@@ -1,14 +1,12 @@
-# Windows
-[Dd]esktop.ini
-Thumbs.db
-$RECYCLE.BIN/
-
 # macOS
 .DS_Store
-.fseventsd
-.Spotlight-V100
-.TemporaryItems
-.Trashes
 
-# Node.js
+# Node
 node_modules/
+
+# 微信开发者工具
+project.private.config.json
+miniprogram_npm/
+
+# 构建中间产物
+/tmp/

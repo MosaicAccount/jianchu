@@ -1,0 +1,177 @@
+/* ---------- 搜索框 ---------- */
+
+.searchbar-wrap {
+  padding: 24rpx 32rpx 8rpx;
+  background: linear-gradient(180deg, #FFF6EE 0%, var(--bg) 100%);
+}
+
+.searchbar {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  height: 84rpx;
+  padding: 0 26rpx;
+  background: var(--card);
+  border-radius: 999rpx;
+  box-shadow: var(--shadow);
+}
+
+.sb-icon {
+  font-size: 30rpx;
+  line-height: 1;
+  opacity: 0.6;
+}
+
+.sb-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--text);
+  height: 84rpx;
+}
+
+.sb-ph {
+  color: var(--text-3);
+  font-size: 27rpx;
+}
+
+.sb-clear {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background: var(--bg-sunken);
+  color: var(--text-3);
+  font-size: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- 热门 ---------- */
+
+.hot {
+  padding: 24rpx 32rpx 8rpx;
+}
+
+.hot-title {
+  font-size: 25rpx;
+  color: var(--text-3);
+  margin-bottom: 18rpx;
+}
+
+.hot-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.hot-item {
+  padding: 12rpx 26rpx;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-size: 26rpx;
+  border-radius: 999rpx;
+}
+
+.hot-item:active {
+  opacity: 0.75;
+}
+
+/* ---------- 筛选 ---------- */
+
+.filters {
+  padding: 12rpx 0 4rpx;
+}
+
+.filter-row {
+  white-space: nowrap;
+  padding: 6rpx 0;
+}
+
+.chip {
+  display: inline-block;
+  margin-left: 16rpx;
+  padding: 10rpx 22rpx;
+  font-size: 24rpx;
+  color: var(--text-2);
+  background: var(--bg-sunken);
+  border-radius: 999rpx;
+}
+
+.chip:first-child {
+  margin-left: 32rpx;
+}
+
+.chip:last-child {
+  margin-right: 32rpx;
+}
+
+.chip-on {
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-weight: 600;
+}
+
+/* ---------- 结果条 ---------- */
+
+.result-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 32rpx 4rpx;
+}
+
+.result-text {
+  font-size: 25rpx;
+  color: var(--text-2);
+}
+
+.result-reset {
+  font-size: 25rpx;
+  color: var(--brand);
+  font-weight: 600;
+}
+
+/* ---------- 列表 ---------- */
+
+.list {
+  padding-top: 16rpx;
+}
+
+.result-item {
+  position: relative;
+}
+
+.ing-hit {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex-wrap: wrap;
+  margin: -8rpx 0 20rpx 24rpx;
+  padding-left: 12rpx;
+  border-left: 4rpx solid var(--brand-soft);
+}
+
+.ing-hit-label {
+  font-size: 21rpx;
+  color: var(--text-3);
+}
+
+.ing-hit-tag {
+  font-size: 21rpx;
+  color: var(--brand-deep);
+  background: var(--brand-soft);
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+}
+
+.more {
+  text-align: center;
+  font-size: 23rpx;
+  color: var(--text-3);
+  padding: 28rpx 0 40rpx;
+}
+
+.empty-btn {
+  margin: 40rpx auto 0;
+  width: 260rpx;
+}

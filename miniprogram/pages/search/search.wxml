@@ -1,0 +1,101 @@
+<view class="page">
+  <!-- 搜索框 -->
+  <view class="searchbar-wrap">
+    <view class="searchbar">
+      <text class="sb-icon">🔍</text>
+      <input
+        class="sb-input"
+        value="{{keyword}}"
+        placeholder="搜菜名或食材，如「鸡蛋」「豆腐」"
+        placeholder-class="sb-ph"
+        confirm-type="search"
+        bindinput="onInput"
+        bindconfirm="onConfirm"
+      />
+      <view wx:if="{{keyword}}" class="sb-clear" bindtap="onClear">✕</view>
+    </view>
+  </view>
+
+  <!-- 热门关键词（无输入时展示） -->
+  <view wx:if="{{!submitted && !filtering}}" class="hot">
+    <view class="hot-title">大家都在搜</view>
+    <view class="hot-list">
+      <view
+        wx:for="{{hotKeywords}}"
+        wx:key="*this"
+        class="hot-item"
+        data-kw="{{item}}"
+        bindtap="onTapHot"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 筛选区 -->
+  <view class="filters">
+    <scroll-view class="filter-row" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view
+        wx:for="{{categories}}"
+        wx:key="id"
+        class="chip {{activeCat === item.id ? 'chip-on' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectCat"
+      >{{item.emoji}} {{item.name}}</view>
+    </scroll-view>
+
+    <scroll-view class="filter-row" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view
+        wx:for="{{difficultyFilters}}"
+        wx:key="id"
+        class="chip {{difficulty === item.id ? 'chip-on' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectDifficulty"
+      >{{item.label}}</view>
+    </scroll-view>
+
+    <scroll-view class="filter-row" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view
+        wx:for="{{timeFilters}}"
+        wx:key="id"
+        class="chip {{timeBucket === item.id ? 'chip-on' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectTime"
+      >{{item.label}}</view>
+    </scroll-view>
+  </view>
+
+  <!-- 结果统计 -->
+  <view wx:if="{{filtering}}" class="result-bar">
+    <text class="result-text">
+      {{submitted ? '「' + submitted + '」' : ''}}共 {{total}} 个结果
+    </text>
+    <text class="result-reset" bindtap="onResetAll">重置</text>
+  </view>
+
+  <!-- 结果列表 -->
+  <view class="wrap list">
+    <block wx:if="{{list.length}}">
+      <view wx:for="{{list}}" wx:key="id" class="result-item">
+        <recipe-card
+          item="{{item}}"
+          cat-name="{{item.catName}}"
+          cat-emoji="{{item.catEmoji}}"
+        />
+        <!-- 食材命中提示 -->
+        <view wx:if="{{ingHits[item.id]}}" class="ing-hit">
+          <text class="ing-hit-label">食材命中</text>
+          <text wx:for="{{ingHits[item.id]}}" wx:for-item="ing" wx:key="*this" class="ing-hit-tag">{{ing}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{hasMore}}" class="more">上滑加载更多</view>
+      <view wx:else class="more">— 共 {{total}} 个结果 —</view>
+    </block>
+
+    <view wx:else class="empty">
+      <view class="empty-emoji">🥣</view>
+      <view class="empty-title">没有找到相关菜谱</view>
+      <view class="empty-desc">换个关键词试试，或放宽筛选条件</view>
+      <view class="btn btn-ghost empty-btn" bindtap="onResetAll">清空条件</view>
+    </view>
+  </view>
+</view>

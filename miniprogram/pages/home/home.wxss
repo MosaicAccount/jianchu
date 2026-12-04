@@ -1,0 +1,167 @@
+/* ---------- 品牌头部 ---------- */
+
+.hero {
+  padding: 32rpx 32rpx 8rpx;
+  background: linear-gradient(180deg, #FFF6EE 0%, var(--bg) 100%);
+}
+
+.hero-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.hero-title {
+  font-size: 56rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.hero-sub {
+  margin-top: 8rpx;
+  font-size: 25rpx;
+  color: var(--text-3);
+}
+
+.hero-actions {
+  display: flex;
+  gap: 16rpx;
+  padding-top: 8rpx;
+}
+
+.hero-btn {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-btn-brand {
+  background: var(--brand);
+}
+
+.hero-btn-icon {
+  font-size: 34rpx;
+  line-height: 1;
+}
+
+/* ---------- 分类 ---------- */
+
+.cats {
+  white-space: nowrap;
+  padding: 20rpx 0 4rpx;
+}
+
+.cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-left: 20rpx;
+  padding: 14rpx 24rpx;
+  background: var(--card);
+  border-radius: 999rpx;
+  box-shadow: var(--shadow);
+  transition: all 0.18s ease;
+}
+
+.cat:first-child {
+  margin-left: 32rpx;
+}
+
+.cat:last-child {
+  margin-right: 32rpx;
+}
+
+.cat-on {
+  background: var(--brand);
+  box-shadow: 0 6rpx 18rpx rgba(232, 98, 44, 0.28);
+}
+
+.cat-emoji {
+  font-size: 28rpx;
+  line-height: 1;
+}
+
+.cat-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.cat-on .cat-name {
+  color: #fff;
+}
+
+.cat-count {
+  font-size: 21rpx;
+  color: var(--text-3);
+  background: var(--bg-sunken);
+  padding: 0 10rpx;
+  border-radius: 999rpx;
+  line-height: 1.6;
+}
+
+.cat-on .cat-count {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* ---------- 筛选 ---------- */
+
+.filters {
+  padding: 16rpx 0 8rpx;
+}
+
+.filter-row {
+  white-space: nowrap;
+  padding: 6rpx 0;
+}
+
+.chip {
+  display: inline-block;
+  margin-left: 16rpx;
+  padding: 10rpx 22rpx;
+  font-size: 24rpx;
+  color: var(--text-2);
+  background: var(--bg-sunken);
+  border-radius: 999rpx;
+  transition: all 0.15s ease;
+}
+
+.chip:first-child {
+  margin-left: 32rpx;
+}
+
+.chip:last-child {
+  margin-right: 32rpx;
+}
+
+.chip-on {
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-weight: 600;
+}
+
+/* ---------- 列表 ---------- */
+
+.list {
+  padding-top: 16rpx;
+}
+
+.more {
+  text-align: center;
+  font-size: 23rpx;
+  color: var(--text-3);
+  padding: 28rpx 0 40rpx;
+}
+
+.empty-btn {
+  margin: 40rpx auto 0;
+  width: 260rpx;
+}

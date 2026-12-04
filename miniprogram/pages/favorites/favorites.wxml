@@ -1,0 +1,26 @@
+<view class="page">
+  <view class="head">
+    <view class="head-title">我的收藏</view>
+    <view class="head-sub">{{list.length}} 道菜谱</view>
+  </view>
+
+  <view class="wrap list">
+    <block wx:if="{{list.length}}">
+      <recipe-card
+        wx:for="{{list}}"
+        wx:key="id"
+        item="{{item}}"
+        cat-name="{{item.catName}}"
+        cat-emoji="{{item.catEmoji}}"
+        show-summary
+      />
+    </block>
+
+    <view wx:else class="empty">
+      <view class="empty-emoji">♡</view>
+      <view class="empty-title">还没有收藏菜谱</view>
+      <view class="empty-desc">在菜谱详情页点右上角的心形，\n把想做的菜存起来</view>
+      <view class="btn btn-ghost empty-btn" bindtap="onGoHome">去逛逛菜谱</view>
+    </view>
+  </view>
+</view>

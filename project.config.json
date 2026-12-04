@@ -1,25 +1,21 @@
 {
-  "description": "项目配置文件。",
+  "description": "简厨 · 菜谱小程序",
   "miniprogramRoot": "miniprogram/",
-  "cloudfunctionRoot": "cloudfunctions/",
-  "packOptions": {
-    "ignore": [],
-    "include": []
-  },
+  "compileType": "miniprogram",
+  "libVersion": "3.5.5",
+  "appid": "touristappid",
+  "projectname": "jianchu",
   "setting": {
-    "urlCheck": true,
+    "urlCheck": false,
     "es6": true,
     "enhance": true,
     "postcss": true,
-    "preloadBackgroundData": false,
     "minified": true,
     "coverView": true,
     "autoAudits": false,
-    "showShadowRootInWxmlPanel": false,
-    "uglifyFileName": false,
     "checkInvalidKey": true,
     "uploadWithSourceMap": true,
-    "compileHotReLoad": false,
+    "compileHotReLoad": true,
     "useMultiFrameRuntime": true,
     "useApiHook": true,
     "useApiHostProcess": true,
@@ -44,12 +40,11 @@
     "swc": false,
     "disableSWC": true
   },
-  "compileType": "miniprogram",
-  "libVersion": "latest",
-  "appid": "wx79ff8f30040375b0",
-  "projectname": "%E5%B0%8F%E7%A8%8B%E5%BA%8F%E7%A4%BA%E4%BE%8B",
   "simulatorType": "wechat",
   "simulatorPluginLibVersion": {},
   "condition": {},
-  "editorSetting": {}
+  "editorSetting": {
+    "tabIndent": "insertSpaces",
+    "tabSize": 2
+  }
 }

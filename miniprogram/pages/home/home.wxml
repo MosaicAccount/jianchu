@@ -1,0 +1,80 @@
+<view class="page">
+  <!-- 品牌头部 -->
+  <view class="hero">
+    <view class="hero-row">
+      <view>
+        <view class="hero-title">简厨</view>
+        <view class="hero-sub">{{total}} 道菜谱 · 今天做点什么？</view>
+      </view>
+      <view class="hero-actions">
+        <view class="hero-btn" bindtap="onGoSearch">
+          <text class="hero-btn-icon">🔍</text>
+        </view>
+        <view class="hero-btn hero-btn-brand" bindtap="onGoRandom">
+          <text class="hero-btn-icon">🎲</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分类 -->
+  <scroll-view class="cats" scroll-x enable-flex show-scrollbar="{{false}}">
+    <view
+      wx:for="{{categories}}"
+      wx:key="id"
+      class="cat {{activeCat === item.id ? 'cat-on' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="onSelectCat"
+    >
+      <text class="cat-emoji">{{item.emoji}}</text>
+      <text class="cat-name">{{item.name}}</text>
+      <text class="cat-count">{{item.count}}</text>
+    </view>
+  </scroll-view>
+
+  <!-- 筛选 -->
+  <view class="filters">
+    <scroll-view class="filter-row" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view
+        wx:for="{{difficultyFilters}}"
+        wx:key="id"
+        class="chip {{difficulty === item.id ? 'chip-on' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectDifficulty"
+      >{{item.label}}</view>
+    </scroll-view>
+
+    <scroll-view class="filter-row" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view
+        wx:for="{{timeFilters}}"
+        wx:key="id"
+        class="chip {{timeBucket === item.id ? 'chip-on' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectTime"
+      >{{item.label}}</view>
+    </scroll-view>
+  </view>
+
+  <!-- 列表 -->
+  <view class="wrap list">
+    <block wx:if="{{list.length}}">
+      <recipe-card
+        wx:for="{{list}}"
+        wx:key="id"
+        item="{{item}}"
+        cat-name="{{item.catName}}"
+        cat-emoji="{{item.catEmoji}}"
+      />
+
+      <view wx:if="{{hasMore}}" class="more">上滑加载更多</view>
+      <view wx:else class="more">— 共 {{total}} 道菜谱 —</view>
+    </block>
+
+    <view wx:else class="empty">
+      <view class="empty-emoji">🍳</view>
+      <view class="empty-title">没有符合条件的菜谱</view>
+      <view class="empty-desc">试试放宽难度或耗时条件</view>
+      <view class="btn btn-ghost empty-btn" bindtap="onResetFilter">重置筛选</view>
+    </view>
+  </view>
+</view>

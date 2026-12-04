@@ -1,0 +1,171 @@
+<view wx:if="{{notFound}}" class="page">
+  <view class="empty">
+    <view class="empty-emoji">🍽</view>
+    <view class="empty-title">没有找到这道菜谱</view>
+    <view class="empty-desc">它可能已从数据源中移除</view>
+  </view>
+</view>
+
+<view wx:elif="{{recipe}}" class="page">
+  <!-- 封面 -->
+  <view class="cover">
+    <image
+      wx:if="{{recipe.img}}"
+      class="cover-img"
+      src="/images/thumbs/{{recipe.img}}"
+      mode="aspectFill"
+    />
+    <view wx:else class="cover-fallback">
+      <text class="cover-emoji">{{catEmoji}}</text>
+    </view>
+    <view class="cover-mask"></view>
+
+    <!-- 收藏按钮 -->
+    <view class="fav-btn {{isFav ? 'fav-on' : ''}}" bindtap="onToggleFav">
+      {{isFav ? '♥' : '♡'}}
+    </view>
+  </view>
+
+  <!-- 标题区 -->
+  <view class="head">
+    <view class="head-cat">{{catEmoji}} {{catName}}</view>
+    <view class="head-name">{{recipe.n}}</view>
+    <view wx:if="{{recipe.s}}" class="head-sum">{{recipe.s}}</view>
+
+    <view class="stats">
+      <view class="stat">
+        <view class="stat-val sv-{{recipe.d}}">{{recipe.d}} ★</view>
+        <view class="stat-label">{{levelText}}</view>
+      </view>
+      <view wx:if="{{timeText}}" class="stat">
+        <view class="stat-val">{{timeText}}</view>
+        <view class="stat-label">预计耗时</view>
+      </view>
+      <view wx:if="{{recipe.k}}" class="stat">
+        <view class="stat-val">{{recipe.k}}</view>
+        <view class="stat-label">大卡 / 份</view>
+      </view>
+      <view class="stat">
+        <view class="stat-val">{{stepCount}}</view>
+        <view class="stat-label">步骤</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="wrap">
+    <!-- 原料 -->
+    <view wx:if="{{body.ing.length}}" class="section">
+      <view class="section-title">
+        <text class="section-bar"></text>必备原料和工具
+      </view>
+      <view class="card ing-card">
+        <block wx:for="{{body.ing}}" wx:for-item="group" wx:key="index">
+          <view wx:if="{{group.h}}" class="ing-group-title">{{group.h}}</view>
+          <view
+            wx:for="{{group.items}}"
+            wx:for-item="it"
+            wx:key="index"
+            class="ing-row {{it.l ? 'ing-sub' : ''}}"
+          >
+            <text class="ing-dot">·</text>
+            <text class="ing-text">{{it.t}}</text>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 计算 -->
+    <view wx:if="{{body.calc.length}}" class="section">
+      <view class="section-title">
+        <text class="section-bar"></text>用量计算
+      </view>
+      <view class="card calc-card">
+        <block wx:for="{{body.calc}}" wx:for-item="group" wx:key="index">
+          <view wx:if="{{group.h}}" class="ing-group-title">{{group.h}}</view>
+          <view
+            wx:for="{{group.items}}"
+            wx:for-item="it"
+            wx:key="index"
+            class="calc-row {{it.l ? 'ing-sub' : ''}}"
+          >
+            <text class="calc-text">{{it.t}}</text>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 步骤 -->
+    <view wx:if="{{body.steps.length}}" class="section">
+      <view class="section-title">
+        <text class="section-bar"></text>操作步骤
+        <text class="section-extra">{{checkedCount}} / {{stepCount}}</text>
+      </view>
+
+      <view wx:if="{{checkedCount > 0}}" class="reset-steps" bindtap="onResetSteps">重置勾选</view>
+
+      <block wx:for="{{body.steps}}" wx:for-item="group" wx:for-index="gi" wx:key="index">
+        <view wx:if="{{group.h}}" class="step-group-title">{{group.h}}</view>
+        <view
+          wx:for="{{group.items}}"
+          wx:for-item="it"
+          wx:for-index="si"
+          wx:key="index"
+          class="step {{checked['s' + gi + '_' + si] ? 'step-done' : ''}}"
+          data-key="s{{gi}}_{{si}}"
+          bindtap="onToggleStep"
+        >
+          <view class="step-no">{{si + 1}}</view>
+          <view class="step-text">{{it.t}}</view>
+        </view>
+      </block>
+    </view>
+
+    <!-- 附加内容 -->
+    <view wx:if="{{body.extra.length}}" class="section">
+      <view class="section-title">
+        <text class="section-bar"></text>附加内容
+      </view>
+      <view class="card extra-card">
+        <block wx:for="{{body.extra}}" wx:for-item="group" wx:key="index">
+          <view wx:if="{{group.h}}" class="ing-group-title">{{group.h}}</view>
+          <view
+            wx:for="{{group.items}}"
+            wx:for-item="it"
+            wx:key="index"
+            class="extra-row {{it.l ? 'ing-sub' : ''}}"
+          >
+            <text class="extra-dot">·</text>
+            <text class="extra-text">{{it.t}}</text>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 图片 -->
+    <view wx:if="{{gallery.length}}" class="section">
+      <view class="section-title">
+        <text class="section-bar"></text>成品与步骤图
+      </view>
+      <view class="gallery">
+        <view
+          wx:for="{{gallery}}"
+          wx:key="index"
+          class="gallery-item"
+          data-idx="{{index}}"
+          bindtap="onPreview"
+        >
+          <image class="gallery-img" src="{{item.url}}" mode="aspectFill" lazy-load />
+          <view wx:if="{{item.alt}}" class="gallery-alt">{{item.alt}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 来源 -->
+    <view class="source">
+      <view class="source-text">菜谱数据来自开源项目 HowToCook</view>
+      <view class="source-link" bindtap="onCopyName">复制菜名</view>
+    </view>
+
+    <view class="bottom-space"></view>
+  </view>
+</view>

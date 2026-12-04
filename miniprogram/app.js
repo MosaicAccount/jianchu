@@ -1,122 +1,72 @@
-const config = require('./config')
-const themeListeners = []
-global.isDemo = true
+/**
+ * 简厨 · 应用入口
+ *
+ * 数据全部内置在小程序包内（HowToCook 仓库离线解析），
+ * 因此无需网络请求、无需云开发，打开即用。
+ */
+
+const data = require('./data/index')
+
+const FAV_KEY = 'jianchu:favorites'
+
 App({
-  
-  onLaunch(opts, data) {
-    // const that = this;
-    // const canIUseSetBackgroundFetchToken = wx.canIUse('setBackgroundFetchToken')
-    // if (canIUseSetBackgroundFetchToken) {
-    //   wx.setBackgroundFetchToken({
-    //     token: 'getBackgroundFetchToken',
-    //   })
-    // }
-    // if (wx.getBackgroundFetchData) {
-    //   wx.getBackgroundFetchData({
-    //     fetchType: 'pre',
-    //     success(res) {
-    //       that.globalData.backgroundFetchData  = res;
-    //       console.log('读取预拉取数据成功')
-    //     },
-    //     fail() {
-    //       console.log('读取预拉取数据失败')
-    //       wx.showToast({
-    //         title: '无缓存数据',
-    //         icon: 'none'
-    //       })
-    //     },
-    //     complete() {
-    //       console.log('结束读取')
-    //     }
-    //   })
-    // }
-    console.log('App Launch', opts)
-    if (data && data.path) {
-      wx.navigateTo({
-        url: data.path,
-      })
-    }
-    if (!wx.cloud) {
-      console.error('请使用 2.2.3 或以上的基础库以使用云能力')
-    } else {
-      wx.cloud.init({
-        env: config.envId,
-        traceUser: true,
-      })
-    }
-  },
-
-  
-  onShow(opts) {
-    console.log('App Show', opts)
-    // console.log(wx.getSystemInfoSync())
-  },
-  onHide() {
-    console.log('App Hide')
-  },
-  onThemeChange({ theme }) {
-    this.globalData.theme = theme
-    themeListeners.forEach((listener) => {
-        listener(theme)
-    })
-  },
-  watchThemeChange(listener) {
-      if (themeListeners.indexOf(listener) < 0) {
-          themeListeners.push(listener)
-      }
-  },
-  unWatchThemeChange(listener) {
-      const index = themeListeners.indexOf(listener)
-      if (index > -1) {
-          themeListeners.splice(index, 1)
-      }
-  },
   globalData: {
-    theme: wx.getSystemInfoSync().theme,
-    hasLogin: false,
-    openid: null,
-    iconTabbar: '/page/weui/example/images/icon_tabbar.png',
+    // 菜谱索引（主包，轻量）
+    recipes: data.recipes,
+    categories: data.categories,
+    // 收藏的菜谱 id 集合
+    favorites: [],
   },
-  // lazy loading openid
-  getUserOpenId(callback) {
-    const self = this
 
-    if (self.globalData.openid) {
-      callback(null, self.globalData.openid)
-    } else {
-      wx.login({
-        success(data) {
-          wx.cloud.callFunction({
-            name: 'login',
-            data: {
-              action: 'openid'
-            },
-            success: res => {
-              console.log('拉取openid成功', res)
-              self.globalData.openid = res.result.openid
-              callback(null, self.globalData.openid)
-            },
-            fail: err => {
-              console.log('拉取用户openid失败，将无法正常使用开放接口等服务', res)
-              callback(res)
-            }
-          })
-        },
-        fail(err) {
-          console.log('wx.login 接口调用失败，将无法正常使用开放接口等服务', err)
-          callback(err)
-        }
-      })
+  onLaunch() {
+    this.loadFavorites()
+  },
+
+  // ---------- 收藏 ----------
+
+  loadFavorites() {
+    let list = []
+    try {
+      list = wx.getStorageSync(FAV_KEY) || []
+    } catch (e) {
+      list = []
+    }
+    if (!Array.isArray(list)) list = []
+    this.globalData.favorites = list
+    return list
+  },
+
+  saveFavorites(list) {
+    this.globalData.favorites = list
+    try {
+      wx.setStorageSync(FAV_KEY, list)
+    } catch (e) {
+      console.warn('收藏保存失败', e)
     }
   },
-  // 通过云函数获取用户 openid，支持回调或 Promise
-  getUserOpenIdViaCloud() {
-    return wx.cloud.callFunction({
-      name: 'wxContext',
-      data: {}
-    }).then(res => {
-      this.globalData.openid = res.result.openid
-      return res.result.openid
-    })
-  }
+
+  isFavorite(id) {
+    return this.globalData.favorites.indexOf(id) > -1
+  },
+
+  /** 切换收藏，返回切换后的状态 */
+  toggleFavorite(id) {
+    const list = this.globalData.favorites.slice()
+    const i = list.indexOf(id)
+    if (i > -1) list.splice(i, 1)
+    else list.unshift(id)
+    this.saveFavorites(list)
+    return i === -1
+  },
+
+  // ---------- 查询 ----------
+
+  getRecipeById(id) {
+    return this.globalData.recipes.find((r) => r.id === id) || null
+  },
+
+  getCategoryName(id) {
+    const c = this.globalData.categories.find((x) => x.id === id)
+    return c ? c.name : ''
+  },
 })
