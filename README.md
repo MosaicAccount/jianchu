@@ -53,6 +53,44 @@ node tools/validate.js
 会检查页面文件完整性、组件引用、事件绑定、data 字段、WXML 闭合、
 CSS 变量、以及主包/分包体积是否超限。
 
+## 分支与发布
+
+- **`dev`** — 开发分支，所有改动提交到这里
+- **`main`** — 发布分支，只存放已发布版本
+
+发布顺序：**先发版本，再发小程序**。
+
+```bash
+# 1. 在 dev 上开发并校验
+node tools/validate.js
+
+# 2. 合并到 main
+git checkout main && git merge dev
+
+# 3. 打 tag
+git tag v1.0.0 && git push origin main --tags
+
+# 4. 用微信开发者工具上传小程序，版本号与 tag 对应
+```
+
+这样线上小程序版本永远能对应到一个确定的 git tag。
+
+## 上游数据更新
+
+菜谱数据来自 HowToCook，上游更新后用一条命令同步：
+
+```bash
+node tools/sync-upstream.js    # 拉取上游 + 重新生成数据与图片
+node tools/validate.js         # 校验
+git add -A && git commit       # 提交到 dev
+```
+
+脚本会把上游仓库克隆到 `.cache/HowToCook`（已 gitignore），
+之后每次只做增量拉取。加 `--check` 可以只看上游有没有更新、不写入。
+
+图片有缓存：源图没变就复用已有缩略图，源图变了会自动重新生成，
+上游删掉的菜谱对应的旧图片也会被清理掉。
+
 ## 项目结构
 
 ```

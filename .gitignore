@@ -8,5 +8,8 @@ node_modules/
 project.private.config.json
 miniprogram_npm/
 
+# 上游数据源缓存（tools/sync-upstream.js 克隆到这里）
+.cache/
+
 # 构建中间产物
 /tmp/
