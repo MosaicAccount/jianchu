@@ -8,7 +8,7 @@
  */
 
 const app = getApp()
-const { duration, levelText } = require('../../utils/util')
+const { duration, levelText, durationBucket } = require('../../utils/util')
 
 const DIFFICULTY_FILTERS = [
   { id: 0, label: '不限' },
@@ -25,8 +25,6 @@ const TIME_FILTERS = [
   { id: 'normal', label: '30 分钟内' },
   { id: 'slow', label: '1 小时内' },
 ]
-
-const { durationBucket } = require('../../utils/util')
 
 Page({
   data: {
