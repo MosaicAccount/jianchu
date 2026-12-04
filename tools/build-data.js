@@ -388,8 +388,15 @@ function main() {
   fs.mkdirSync(THUMB_DIR, { recursive: true })
   fs.mkdirSync(STEP_DIR, { recursive: true })
   let made = 0
+  let skipped = 0
   for (const job of thumbJobs) {
-    if (fs.existsSync(job.out)) continue
+    // 缓存判定：产物存在，且比源文件新，才跳过。
+    // 只判断「存在」会导致上游换了图之后仍然用旧缩略图。
+    if (fs.existsSync(job.out)) {
+      const srcTime = fs.statSync(job.src).mtimeMs
+      const outTime = fs.statSync(job.out).mtimeMs
+      if (outTime >= srcTime) { skipped++; continue }
+    }
     try {
       execFileSync('magick', [
         job.src,
@@ -402,6 +409,20 @@ function main() {
       made++
     } catch (e) {
       console.warn(`缩略图失败：${job.src}`)
+    }
+  }
+
+  // ---- 清理孤儿图片 ----
+  // 上游删掉菜谱或换图后，旧文件会残留在目录里，白白占用包体积。
+  const expected = new Set(thumbJobs.map((j) => path.basename(j.out)))
+  let removed = 0
+  for (const dir of [THUMB_DIR, STEP_DIR]) {
+    if (!fs.existsSync(dir)) continue
+    for (const f of fs.readdirSync(dir)) {
+      if (!expected.has(f)) {
+        fs.unlinkSync(path.join(dir, f))
+        removed++
+      }
     }
   }
 
@@ -448,7 +469,7 @@ function main() {
   console.log(`  有封面        ${stats.withImage}   无封面 ${stats.noImage}`)
   console.log(`  耗时未解析    ${stats.noTime}`)
   console.log(`  失效图片引用  ${stats.brokenRefs}`)
-  console.log(`  本次生成缩略图 ${made}`)
+  console.log(`  本次生成缩略图 ${made}（复用 ${skipped}，清理孤儿 ${removed}）`)
   console.log(`  index.js      ${kb(indexOut)} KB`)
   console.log(`  bodies.js     ${kb(bodiesOut)} KB`)
   console.log(`  缩略图总计    ${(thumbSize / 1024 / 1024).toFixed(2)} MB`)
