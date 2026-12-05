@@ -1,57 +1,95 @@
 <view class="page">
   <view class="head">
-    <view class="head-title">今天吃什么</view>
-    <view class="head-sub">选不出来的时候，交给运气</view>
+    <view class="head-title">{{days > 1 ? days + ' 天吃什么' : '今天吃什么'}}</view>
+    <view class="head-sub">{{days > 1 ? '满意的先固定，剩下的再换一批' : '选不出来的时候，交给运气'}}</view>
   </view>
 
-  <!-- 结果卡片 -->
+  <!-- 天数 -->
+  <view class="days">
+    <view class="days-label">随机天数</view>
+    <view class="days-row">
+      <view
+        wx:for="{{dayOptions}}"
+        wx:key="*this"
+        class="day {{days === item ? 'day-on' : ''}}"
+        data-days="{{item}}"
+        bindtap="onSelectDays"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 结果 -->
   <view class="stage">
-    <!-- 老虎机滚动中 -->
-    <view wx:if="{{rolling}}" class="slot">
-      <view class="slot-emoji">🎲</view>
-      <view class="slot-name">{{rollName || '……'}}</view>
-      <view class="slot-hint">正在挑选</view>
-    </view>
-
-    <!-- 结果 -->
-    <view wx:elif="{{current}}" class="result" bindtap="onOpenDetail">
-      <view class="result-thumb">
-        <image
-          wx:if="{{current.img}}"
-          class="result-img"
-          src="/images/thumbs/{{current.img}}"
-          mode="aspectFill"
-        />
-        <view wx:else class="result-fallback">
-          <text class="result-emoji">{{current.catEmoji}}</text>
-        </view>
-        <view class="result-cat">{{current.catName}}</view>
-      </view>
-
-      <view class="result-body">
-        <view class="result-name">{{current.n}}</view>
-        <view class="result-sum">{{current.s}}</view>
-
-        <view class="result-meta">
-          <text class="lv lv-{{current.d}}">{{current.d}} 星 · {{levelText}}</text>
-          <text wx:if="{{timeText}}" class="result-time">⏱ {{timeText}}</text>
-        </view>
-
-        <view class="result-actions">
-          <view class="btn btn-primary result-btn" catchtap="onRoll">换一道</view>
-          <view class="result-fav {{isFav ? 'result-fav-on' : ''}}" catchtap="onToggleFav">
-            {{isFav ? '♥' : '♡'}}
-          </view>
-        </view>
-      </view>
-    </view>
-
     <!-- 空池 -->
-    <view wx:else class="empty">
+    <view wx:if="{{!poolSize}}" class="empty">
       <view class="empty-emoji">🍽</view>
       <view class="empty-title">这个条件下没有菜谱</view>
       <view class="empty-desc">放宽筛选条件再试试</view>
+      <view class="btn btn-ghost empty-btn" bindtap="onResetFilter">重置筛选</view>
     </view>
+
+    <block wx:else>
+      <view
+        wx:for="{{plan}}"
+        wx:key="day"
+        class="day-card {{item.pinned ? 'day-card-pinned' : ''}}"
+      >
+        <view class="day-head">
+          <view class="day-no">第 {{item.day}} 天</view>
+          <view
+            class="pin {{item.pinned ? 'pin-on' : ''}}"
+            data-day="{{item.day}}"
+            catchtap="onTogglePin"
+          >{{item.pinned ? '📌 已固定' : '固定'}}</view>
+        </view>
+
+        <view class="day-body" data-id="{{item.id}}" bindtap="onOpenDetail">
+          <view class="day-thumb">
+            <image
+              wx:if="{{item.img}}"
+              class="day-img"
+              src="/images/thumbs/{{item.img}}"
+              mode="aspectFill"
+              lazy-load
+            />
+            <view wx:else class="day-fallback">
+              <text class="day-emoji">{{item.catEmoji}}</text>
+            </view>
+          </view>
+
+          <view class="day-info">
+            <view class="day-name {{rolling && !item.pinned ? 'day-name-rolling' : ''}}">
+              {{rolling && !item.pinned ? (item.rollName || '……') : item.n}}
+            </view>
+            <view class="day-meta">
+              <text class="lv lv-{{item.d}}">{{item.d}} 星 · {{item.levelText}}</text>
+              <text wx:if="{{item.timeText}}" class="day-time">⏱ {{item.timeText}}</text>
+            </view>
+            <view class="day-cat">{{item.catName}}</view>
+          </view>
+
+          <view
+            class="day-fav {{item.fav ? 'day-fav-on' : ''}}"
+            data-id="{{item.id}}"
+            catchtap="onToggleFav"
+          >{{item.fav ? '♥' : '♡'}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{hint}}" class="hint">{{hint}}</view>
+    </block>
+  </view>
+
+  <!-- 操作 -->
+  <view wx:if="{{poolSize}}" class="actions">
+    <view class="btn btn-primary act-main {{rolling ? 'act-disabled' : ''}}" bindtap="onRoll">
+      {{rollLabel}}
+    </view>
+    <view
+      wx:if="{{days > 1}}"
+      class="btn btn-ghost act-reset {{rolling ? 'act-disabled' : ''}}"
+      bindtap="onRerollAll"
+    >全部重来</view>
   </view>
 
   <!-- 筛选 -->

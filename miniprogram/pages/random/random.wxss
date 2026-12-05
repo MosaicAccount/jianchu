@@ -24,72 +24,118 @@
   color: var(--text-3);
 }
 
+/* ---------- 天数 ---------- */
+
+.days {
+  padding: 24rpx 40rpx 0;
+}
+
+.days-label {
+  font-size: 23rpx;
+  color: var(--text-3);
+  margin-bottom: 12rpx;
+}
+
+.days-row {
+  display: flex;
+  gap: 12rpx;
+}
+
+.day {
+  flex: 1;
+  height: 76rpx;
+  border-radius: 18rpx;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: var(--text-2);
+  font-size: 28rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.day-on {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: 0 6rpx 18rpx rgba(232, 98, 44, 0.28);
+}
+
 /* ---------- 舞台 ---------- */
 
 .stage {
-  padding: 32rpx;
+  padding: 28rpx 32rpx 8rpx;
 }
 
-/* 老虎机 */
+/* 单天结果卡片 */
 
-.slot {
-  height: 560rpx;
-  border-radius: var(--radius-lg);
+.day-card {
   background: var(--card);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
+  padding: 22rpx 24rpx;
+  margin-bottom: 20rpx;
+  border: 2rpx solid transparent;
+  transition: border-color 0.18s ease;
+}
+
+.day-card-pinned {
+  border-color: var(--brand);
+  background: linear-gradient(180deg, #FFF8F3 0%, var(--card) 60%);
+}
+
+.day-head {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 20rpx;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
 }
 
-.slot-emoji {
-  font-size: 88rpx;
-  line-height: 1;
-  animation: spin 0.7s linear infinite;
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.slot-name {
-  font-size: 44rpx;
-  font-weight: 700;
-  color: var(--text);
-  min-height: 60rpx;
-}
-
-.slot-hint {
-  font-size: 24rpx;
+.day-no {
+  font-size: 23rpx;
+  font-weight: 600;
   color: var(--text-3);
+  letter-spacing: 1rpx;
 }
 
-/* 结果 */
+.pin {
+  font-size: 22rpx;
+  color: var(--text-3);
+  background: var(--bg-sunken);
+  padding: 6rpx 20rpx;
+  border-radius: 999rpx;
+  line-height: 1.5;
+}
 
-.result {
-  background: var(--card);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 8rpx 32rpx rgba(90, 70, 50, 0.1);
+.pin-on {
+  color: var(--brand-deep);
+  background: var(--brand-soft);
+  font-weight: 600;
+}
+
+.day-body {
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+}
+
+.day-thumb {
+  width: 150rpx;
+  height: 150rpx;
+  flex: 0 0 150rpx;
+  border-radius: 18rpx;
   overflow: hidden;
-}
-
-.result-thumb {
-  position: relative;
-  width: 100%;
-  height: 420rpx;
   background: var(--bg-sunken);
 }
 
-.result-img {
+.day-img {
   width: 100%;
   height: 100%;
   display: block;
 }
 
-.result-fallback {
+.day-fallback {
   width: 100%;
   height: 100%;
   display: flex;
@@ -98,40 +144,25 @@
   background: linear-gradient(135deg, #FDF1E7 0%, #F5E3D0 100%);
 }
 
-.result-emoji {
-  font-size: 160rpx;
+.day-emoji {
+  font-size: 64rpx;
   line-height: 1;
-  opacity: 0.7;
+  opacity: 0.75;
 }
 
-.result-cat {
-  position: absolute;
-  top: 24rpx;
-  left: 24rpx;
-  font-size: 22rpx;
-  color: #fff;
-  background: rgba(43, 38, 34, 0.55);
-  backdrop-filter: blur(8rpx);
-  padding: 6rpx 18rpx;
-  border-radius: 999rpx;
+.day-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
 }
 
-.result-body {
-  padding: 28rpx 30rpx 30rpx;
-}
-
-.result-name {
-  font-size: 44rpx;
-  font-weight: 800;
+.day-name {
+  font-size: 34rpx;
+  font-weight: 700;
   color: var(--text);
-  line-height: 1.25;
-}
-
-.result-sum {
-  margin-top: 12rpx;
-  font-size: 25rpx;
-  color: var(--text-2);
-  line-height: 1.6;
+  line-height: 1.3;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
@@ -139,54 +170,92 @@
   -webkit-box-orient: vertical;
 }
 
-.result-meta {
+.day-name-rolling {
+  color: var(--text-3);
+  font-weight: 600;
+}
+
+.day-meta {
   display: flex;
   align-items: center;
-  gap: 16rpx;
-  margin-top: 20rpx;
+  gap: 12rpx;
   flex-wrap: wrap;
 }
 
-.result-time {
-  font-size: 23rpx;
+.day-time {
+  font-size: 22rpx;
   color: var(--text-2);
 }
 
-.result-actions {
-  display: flex;
-  align-items: center;
-  gap: 20rpx;
-  margin-top: 28rpx;
+.day-cat {
+  font-size: 21rpx;
+  color: var(--text-3);
 }
 
-.result-btn {
-  flex: 1;
-  height: 88rpx;
-}
-
-.result-fav {
-  width: 88rpx;
-  height: 88rpx;
+.day-fav {
+  width: 64rpx;
+  height: 64rpx;
+  flex: 0 0 64rpx;
   border-radius: 50%;
   background: var(--bg-sunken);
   color: var(--text-3);
-  font-size: 40rpx;
+  font-size: 32rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
 }
 
-.result-fav-on {
+.day-fav-on {
   background: var(--brand-soft);
   color: var(--brand);
+}
+
+.hint {
+  margin: 4rpx 4rpx 12rpx;
+  font-size: 22rpx;
+  color: var(--text-3);
+  line-height: 1.6;
+}
+
+.empty-btn {
+  margin: 40rpx auto 0;
+  width: 260rpx;
+}
+
+/* ---------- 操作 ---------- */
+
+/* 7 天时列表会超出一屏，操作栏固定在底部，避免要滚到底才能换一批 */
+.actions {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  gap: 20rpx;
+  padding: 24rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0) 0%, var(--bg) 34%);
+}
+
+.act-main {
+  flex: 1;
+}
+
+.act-reset {
+  flex: 0 0 220rpx;
+}
+
+.act-disabled {
+  opacity: 0.6;
 }
 
 /* ---------- 筛选 ---------- */
 
 .filters {
   margin-top: auto;
-  padding: 8rpx 0 40rpx;
+  /* 给固定操作栏留出空间，最后一行筛选不会被挡住 */
+  padding: 20rpx 0 220rpx;
 }
 
 .filter-label {
