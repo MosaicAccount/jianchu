@@ -41,8 +41,8 @@ miniprogram/pkg-recipe/images/steps/    分包 · 步骤图
 
 用[微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)导入本目录即可。
 
-`project.config.json` 里的 `appid` 是 `touristappid`（游客模式），
-自己发布时替换成你的小程序 AppID。
+`project.config.json` 里的 `appid` 已配置为正式的小程序 AppID。
+如果 fork 本项目自己发布，替换成你自己的 AppID；只想本地看效果，改回 `touristappid`（游客模式）。
 
 ### 3. 校验
 

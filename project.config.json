@@ -1,12 +1,12 @@
 {
-  "description": "简厨 · 菜谱小程序",
+  "description": "简厨食单 · 菜谱小程序",
   "miniprogramRoot": "miniprogram/",
   "compileType": "miniprogram",
   "libVersion": "3.5.5",
-  "appid": "touristappid",
+  "appid": "wx79ff8f30040375b0",
   "projectname": "jianchu",
   "setting": {
-    "urlCheck": false,
+    "urlCheck": true,
     "es6": true,
     "enhance": true,
     "postcss": true,
