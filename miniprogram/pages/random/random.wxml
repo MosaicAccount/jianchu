@@ -29,50 +29,70 @@
     </view>
 
     <block wx:else>
-      <view
-        wx:for="{{plan}}"
-        wx:key="day"
-        class="day-card {{item.pinned ? 'day-card-pinned' : ''}}"
-      >
+      <view wx:for="{{plan}}" wx:for-item="dayItem" wx:key="day" class="day-card">
         <view class="day-head">
-          <view class="day-no">第 {{item.day}} 天</view>
-          <view
-            class="pin {{item.pinned ? 'pin-on' : ''}}"
-            data-day="{{item.day}}"
-            catchtap="onTogglePin"
-          >{{item.pinned ? '📌 已固定' : '固定'}}</view>
+          <view class="day-no">第 {{dayItem.day}} 天</view>
+          <view class="day-count">
+            <view
+              class="count-btn {{dayItem.dishes.length <= minDishes ? 'count-btn-off' : ''}}"
+              data-day="{{dayItem.day}}"
+              catchtap="onRemoveDish"
+            >−</view>
+            <text class="count-num">{{dayItem.dishes.length}} 道</text>
+            <view
+              class="count-btn {{dayItem.dishes.length >= maxDishes ? 'count-btn-off' : ''}}"
+              data-day="{{dayItem.day}}"
+              catchtap="onAddDish"
+            >+</view>
+          </view>
         </view>
 
-        <view class="day-body" data-id="{{item.id}}" bindtap="onOpenDetail">
-          <view class="day-thumb">
-            <image
-              wx:if="{{item.thumb}}"
-              class="day-img"
-              src="{{item.thumb}}"
-              mode="aspectFill"
-              lazy-load
-            />
-            <view wx:else class="day-fallback">
-              <text class="day-emoji">{{item.catEmoji}}</text>
+        <view
+          wx:for="{{dayItem.dishes}}"
+          wx:for-item="dish"
+          wx:for-index="di"
+          wx:key="id"
+          class="dish {{dish.pinned ? 'dish-pinned' : ''}}"
+        >
+          <view class="dish-body" data-id="{{dish.id}}" bindtap="onOpenDetail">
+            <view class="dish-thumb">
+              <image
+                wx:if="{{dish.thumb}}"
+                class="dish-img"
+                src="{{dish.thumb}}"
+                mode="aspectFill"
+                lazy-load
+              />
+              <view wx:else class="dish-fallback">
+                <text class="dish-emoji">{{dish.catEmoji}}</text>
+              </view>
+            </view>
+
+            <view class="dish-info">
+              <view class="dish-name {{rolling && !dish.pinned ? 'dish-name-rolling' : ''}}">
+                {{rolling && !dish.pinned ? (dish.rollName || '……') : dish.n}}
+              </view>
+              <view class="dish-meta">
+                <text class="lv lv-{{dish.d}}">{{dish.d}} 星 · {{dish.levelText}}</text>
+                <text wx:if="{{dish.timeText}}" class="dish-time">⏱ {{dish.timeText}}</text>
+              </view>
+              <view class="dish-cat">{{dish.catName}}</view>
             </view>
           </view>
 
-          <view class="day-info">
-            <view class="day-name {{rolling && !item.pinned ? 'day-name-rolling' : ''}}">
-              {{rolling && !item.pinned ? (item.rollName || '……') : item.n}}
-            </view>
-            <view class="day-meta">
-              <text class="lv lv-{{item.d}}">{{item.d}} 星 · {{item.levelText}}</text>
-              <text wx:if="{{item.timeText}}" class="day-time">⏱ {{item.timeText}}</text>
-            </view>
-            <view class="day-cat">{{item.catName}}</view>
+          <view class="dish-acts">
+            <view
+              class="dish-fav {{dish.fav ? 'dish-fav-on' : ''}}"
+              data-id="{{dish.id}}"
+              catchtap="onToggleFav"
+            >{{dish.fav ? '♥' : '♡'}}</view>
+            <view
+              class="pin {{dish.pinned ? 'pin-on' : ''}}"
+              data-day="{{dayItem.day}}"
+              data-idx="{{di}}"
+              catchtap="onTogglePin"
+            >{{dish.pinned ? '📌' : '固定'}}</view>
           </view>
-
-          <view
-            class="day-fav {{item.fav ? 'day-fav-on' : ''}}"
-            data-id="{{item.id}}"
-            catchtap="onToggleFav"
-          >{{item.fav ? '♥' : '♡'}}</view>
         </view>
       </view>
 
@@ -86,7 +106,7 @@
       {{rollLabel}}
     </view>
     <view
-      wx:if="{{days > 1}}"
+      wx:if="{{totalDishes > 1}}"
       class="btn btn-ghost act-reset {{rolling ? 'act-disabled' : ''}}"
       bindtap="onRerollAll"
     >全部重来</view>

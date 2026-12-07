@@ -68,74 +68,107 @@
   padding: 28rpx 32rpx 8rpx;
 }
 
-/* 单天结果卡片 */
+/* 每天一张卡 */
 
 .day-card {
   background: var(--card);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
-  padding: 22rpx 24rpx;
+  padding: 20rpx 22rpx 8rpx;
   margin-bottom: 20rpx;
-  border: 2rpx solid transparent;
-  transition: border-color 0.18s ease;
-}
-
-.day-card-pinned {
-  border-color: var(--brand);
-  background: linear-gradient(180deg, #FFF8F3 0%, var(--card) 60%);
 }
 
 .day-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16rpx;
+  padding-bottom: 14rpx;
+  border-bottom: 1rpx solid var(--line);
 }
 
 .day-no {
-  font-size: 23rpx;
-  font-weight: 600;
-  color: var(--text-3);
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--text-2);
   letter-spacing: 1rpx;
 }
 
-.pin {
-  font-size: 22rpx;
-  color: var(--text-3);
-  background: var(--bg-sunken);
-  padding: 6rpx 20rpx;
-  border-radius: 999rpx;
-  line-height: 1.5;
-}
+/* 每天道数的加减 */
 
-.pin-on {
-  color: var(--brand-deep);
-  background: var(--brand-soft);
-  font-weight: 600;
-}
-
-.day-body {
+.day-count {
   display: flex;
   align-items: center;
-  gap: 22rpx;
+  gap: 4rpx;
 }
 
-.day-thumb {
-  width: 150rpx;
-  height: 150rpx;
-  flex: 0 0 150rpx;
-  border-radius: 18rpx;
+.count-btn {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  background: var(--bg-sunken);
+  color: var(--text-2);
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.count-btn-off {
+  opacity: 0.35;
+}
+
+.count-num {
+  min-width: 76rpx;
+  text-align: center;
+  font-size: 23rpx;
+  color: var(--text-3);
+}
+
+/* 单道菜 */
+
+.dish {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.dish:last-child {
+  border-bottom: none;
+}
+
+.dish-pinned {
+  background: linear-gradient(90deg, rgba(253, 238, 231, 0.7) 0%, rgba(255, 255, 255, 0) 70%);
+  border-radius: 14rpx;
+}
+
+.dish-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.dish-thumb {
+  width: 116rpx;
+  height: 116rpx;
+  flex: 0 0 116rpx;
+  border-radius: 16rpx;
   overflow: hidden;
   background: var(--bg-sunken);
 }
 
-.day-img {
+.dish-img {
   width: 100%;
   height: 100%;
   display: block;
 }
 
-.day-fallback {
+.dish-fallback {
   width: 100%;
   height: 100%;
   display: flex;
@@ -144,22 +177,22 @@
   background: linear-gradient(135deg, #FDF1E7 0%, #F5E3D0 100%);
 }
 
-.day-emoji {
-  font-size: 64rpx;
+.dish-emoji {
+  font-size: 52rpx;
   line-height: 1;
   opacity: 0.75;
 }
 
-.day-info {
+.dish-info {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8rpx;
+  gap: 6rpx;
 }
 
-.day-name {
-  font-size: 34rpx;
+.dish-name {
+  font-size: 30rpx;
   font-weight: 700;
   color: var(--text);
   line-height: 1.3;
@@ -170,45 +203,70 @@
   -webkit-box-orient: vertical;
 }
 
-.day-name-rolling {
+.dish-name-rolling {
   color: var(--text-3);
   font-weight: 600;
 }
 
-.day-meta {
+.dish-meta {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: 10rpx;
   flex-wrap: wrap;
 }
 
-.day-time {
-  font-size: 22rpx;
+.dish-time {
+  font-size: 21rpx;
   color: var(--text-2);
 }
 
-.day-cat {
-  font-size: 21rpx;
+.dish-cat {
+  font-size: 20rpx;
   color: var(--text-3);
 }
 
-.day-fav {
-  width: 64rpx;
-  height: 64rpx;
-  flex: 0 0 64rpx;
+/* 单道菜的操作 */
+
+.dish-acts {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.dish-fav {
+  width: 56rpx;
+  height: 56rpx;
   border-radius: 50%;
   background: var(--bg-sunken);
   color: var(--text-3);
-  font-size: 32rpx;
+  font-size: 28rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
 }
 
-.day-fav-on {
+.dish-fav-on {
   background: var(--brand-soft);
   color: var(--brand);
+}
+
+.pin {
+  font-size: 20rpx;
+  color: var(--text-3);
+  background: var(--bg-sunken);
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.pin-on {
+  color: var(--brand-deep);
+  background: var(--brand-soft);
+  font-weight: 600;
 }
 
 .hint {
@@ -225,7 +283,7 @@
 
 /* ---------- 操作 ---------- */
 
-/* 7 天时列表会超出一屏，操作栏固定在底部，避免要滚到底才能换一批 */
+/* 多天多道时列表会超出一屏，操作栏固定在底部，避免要滚到底才能换一批 */
 .actions {
   position: fixed;
   left: 0;
