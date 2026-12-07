@@ -126,6 +126,7 @@ Page({
       id: recipe.id,
       n: recipe.n,
       img: recipe.img || '',
+      thumb: app.thumbUrl(recipe.img),
       catName: cat.name || '',
       catEmoji: cat.emoji || '🍽',
       d: recipe.d,

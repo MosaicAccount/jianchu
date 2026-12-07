@@ -1,9 +1,9 @@
 <view class="rc" bindtap="onTap" hover-class="rc-hover" hover-stay-time="60">
   <view class="rc-thumb">
     <image
-      wx:if="{{item.img}}"
+      wx:if="{{thumb}}"
       class="rc-img"
-      src="/images/thumbs/{{item.img}}"
+      src="{{thumb}}"
       mode="aspectFill"
       lazy-load
     />

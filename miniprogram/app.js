@@ -9,6 +9,11 @@ const data = require('./data/index')
 
 const FAV_KEY = 'jianchu:favorites'
 
+// 图片目录：封面在主包，步骤图在分包。
+// 收敛成常量是为了将来换 CDN / 云存储时只改这里，不用翻遍所有页面。
+const THUMB_DIR = '/images/thumbs'
+const STEP_DIR = '/pkg-recipe/images/steps'
+
 App({
   globalData: {
     // 菜谱索引（主包，轻量）
@@ -16,10 +21,27 @@ App({
     categories: data.categories,
     // 收藏的菜谱 id 集合
     favorites: [],
+    // 上次启动时发现已失效的收藏数量（上游改名/下架导致 id 不存在）
+    missingFavorites: 0,
+    // 数据版本信息，出问题时能一眼看出用户装的是哪一版
+    dataVersion: data.version,
+    dataCommit: data.commit,
   },
 
   onLaunch() {
     this.loadFavorites()
+  },
+
+  // ---------- 图片路径 ----------
+
+  /** 封面图路径，无图返回空串（调用方据此走 emoji 兜底） */
+  thumbUrl(img) {
+    return img ? `${THUMB_DIR}/${img}` : ''
+  },
+
+  /** 步骤图路径 */
+  stepUrl(file) {
+    return file ? `${STEP_DIR}/${file}` : ''
   },
 
   // ---------- 收藏 ----------
@@ -57,6 +79,27 @@ App({
     else list.unshift(id)
     this.saveFavorites(list)
     return i === -1
+  },
+
+  /**
+   * 找出已失效的收藏。
+   *
+   * 菜谱 id 是「分类/菜名」，上游改名或换分类后 id 就变了，
+   * 旧收藏会指向不存在的菜谱。这里不自动删除，交给用户决定，
+   * 避免「收藏莫名其妙少了」的困惑。
+   */
+  getMissingFavorites() {
+    return this.globalData.favorites.filter((id) => !this.getRecipeById(id))
+  },
+
+  /** 清理失效收藏，返回清理数量 */
+  pruneFavorites() {
+    const missing = this.getMissingFavorites()
+    if (!missing.length) return 0
+    const keep = this.globalData.favorites.filter((id) => this.getRecipeById(id))
+    this.saveFavorites(keep)
+    this.globalData.missingFavorites = 0
+    return missing.length
   },
 
   // ---------- 查询 ----------

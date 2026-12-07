@@ -19,7 +19,42 @@
   padding-top: 16rpx;
 }
 
+/* 失效收藏提示条 */
+.missing {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 20rpx;
+  background: var(--brand-soft);
+  border-radius: var(--radius);
+}
+
+.missing-text {
+  flex: 1;
+  font-size: 24rpx;
+  color: var(--brand-deep);
+  line-height: 1.5;
+}
+
+.missing-btn {
+  flex: 0 0 auto;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--brand-deep);
+  padding: 8rpx 24rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.7);
+}
+
 .empty-btn {
   margin: 40rpx auto 0;
   width: 300rpx;
+}
+
+.data-info {
+  padding: 40rpx 0 60rpx;
+  text-align: center;
+  font-size: 21rpx;
+  color: var(--text-3);
 }

@@ -10,9 +10,9 @@
   <!-- 封面 -->
   <view class="cover">
     <image
-      wx:if="{{recipe.img}}"
+      wx:if="{{cover}}"
       class="cover-img"
-      src="/images/thumbs/{{recipe.img}}"
+      src="{{cover}}"
       mode="aspectFill"
     />
     <view wx:else class="cover-fallback">

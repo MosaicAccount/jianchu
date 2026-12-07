@@ -5,6 +5,12 @@
   </view>
 
   <view class="wrap list">
+    <!-- 失效收藏提示：上游改名或下架后 id 对不上，不静默丢弃 -->
+    <view wx:if="{{missingCount}}" class="missing">
+      <view class="missing-text">有 {{missingCount}} 道收藏的菜谱已下架或改名</view>
+      <view class="missing-btn" bindtap="onPruneMissing">清理</view>
+    </view>
+
     <block wx:if="{{list.length}}">
       <recipe-card
         wx:for="{{list}}"
@@ -22,5 +28,8 @@
       <view class="empty-desc">在菜谱详情页点右上角的心形，\n把想做的菜存起来</view>
       <view class="btn btn-ghost empty-btn" bindtap="onGoHome">去逛逛菜谱</view>
     </view>
+
+    <!-- 数据版本：出问题时能一眼看出装的是哪一版 -->
+    <view wx:if="{{dataInfo}}" class="data-info">{{dataInfo}}</view>
   </view>
 </view>

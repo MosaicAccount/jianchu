@@ -8,12 +8,21 @@ Page({
   data: {
     list: [],
     catMap: {},
+    // 已失效的收藏数量（上游改名/下架导致 id 不存在）
+    missingCount: 0,
+    // 数据版本说明，展示在页面底部
+    dataInfo: '',
   },
 
   onLoad() {
     const catMap = {}
     app.globalData.categories.forEach((c) => { catMap[c.id] = c })
-    this.setData({ catMap })
+    const g = app.globalData
+    const commit = g.dataCommit ? g.dataCommit.slice(0, 7) : ''
+    this.setData({
+      catMap,
+      dataInfo: `菜谱数据 v${g.dataVersion}${commit ? ` · ${commit}` : ''} · 共 ${g.recipes.length} 道`,
+    })
   },
 
   onShow() {
@@ -29,7 +38,14 @@ Page({
         const cat = this.data.catMap[r.c] || {}
         return { ...r, catName: cat.name || '', catEmoji: cat.emoji || '🍽' }
       })
-    this.setData({ list })
+    // 失效的不静默丢弃，提示用户，由他决定是否清理
+    this.setData({ list, missingCount: favs.length - list.length })
+  },
+
+  onPruneMissing() {
+    const n = app.pruneFavorites()
+    this.refresh()
+    wx.showToast({ title: n ? `已清理 ${n} 道` : '没有需要清理的', icon: 'none' })
   },
 
   onGoHome() {

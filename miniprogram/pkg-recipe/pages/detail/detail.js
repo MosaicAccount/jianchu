@@ -12,6 +12,8 @@ Page({
   data: {
     recipe: null,
     body: null,
+    // 封面图路径，由 app.thumbUrl 统一生成
+    cover: '',
     catName: '',
     catEmoji: '',
     timeText: '',
@@ -51,13 +53,14 @@ Page({
 
     // 图片：步骤图已随分包打包，无需网络
     const gallery = (body.imgs || []).map((x) => ({
-      url: `/pkg-recipe/images/steps/${x.f}`,
+      url: app.stepUrl(x.f),
       alt: x.a,
     }))
 
     this.setData({
       recipe,
       body,
+      cover: app.thumbUrl(recipe.img),
       catName: cat.name || '',
       catEmoji: cat.emoji || '🍽',
       timeText: duration(recipe.t),

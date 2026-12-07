@@ -46,9 +46,9 @@
         <view class="day-body" data-id="{{item.id}}" bindtap="onOpenDetail">
           <view class="day-thumb">
             <image
-              wx:if="{{item.img}}"
+              wx:if="{{item.thumb}}"
               class="day-img"
-              src="/images/thumbs/{{item.img}}"
+              src="{{item.thumb}}"
               mode="aspectFill"
               lazy-load
             />

@@ -20,6 +20,7 @@ Component({
   data: {
     timeText: '',
     lvClass: 'lv-3',
+    thumb: '',
   },
 
   observers: {
@@ -28,6 +29,7 @@ Component({
       this.setData({
         timeText: duration(v.t),
         lvClass: `lv-${v.d}`,
+        thumb: getApp().thumbUrl(v.img),
       })
     },
   },
