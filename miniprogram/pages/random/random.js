@@ -513,8 +513,8 @@ Page({
     const first = this._plan[0] && this._plan[0].dishes[0]
     return {
       title: days > 1
-        ? `简厨 · ${days} 天吃什么`
-        : (first ? `简厨 · 今天吃「${first.n}」` : '简厨 · 今天吃什么'),
+        ? `简厨食单 · ${days} 天吃什么`
+        : (first ? `简厨食单 · 今天吃「${first.n}」` : '简厨食单 · 今天吃什么'),
       path: '/pages/random/random',
     }
   },

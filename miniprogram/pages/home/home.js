@@ -145,6 +145,6 @@ Page({
   },
 
   onShareAppMessage() {
-    return { title: '简厨 · 今天做点什么好？', path: '/pages/home/home' }
+    return { title: '简厨食单 · 今天做点什么好？', path: '/pages/home/home' }
   },
 })

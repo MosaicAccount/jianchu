@@ -215,6 +215,6 @@ Page({
   },
 
   onShareAppMessage() {
-    return { title: '简厨 · 搜一道想吃的菜', path: '/pages/search/search' }
+    return { title: '简厨食单 · 搜一道想吃的菜', path: '/pages/search/search' }
   },
 })

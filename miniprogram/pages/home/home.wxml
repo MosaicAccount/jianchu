@@ -3,7 +3,7 @@
   <view class="hero">
     <view class="hero-row">
       <view>
-        <view class="hero-title">简厨</view>
+        <view class="hero-title">简厨食单</view>
         <view class="hero-sub">{{total}} 道菜谱 · 今天做点什么？</view>
       </view>
       <view class="hero-actions">

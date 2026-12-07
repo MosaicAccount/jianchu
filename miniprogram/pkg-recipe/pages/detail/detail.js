@@ -129,7 +129,7 @@ Page({
   onShareAppMessage() {
     const r = this.data.recipe
     return {
-      title: r ? `简厨 · ${r.n}的做法` : '简厨',
+      title: r ? `简厨食单 · ${r.n}的做法` : '简厨食单',
       path: r ? `/pkg-recipe/pages/detail/detail?id=${encodeURIComponent(r.id)}` : '/pages/home/home',
     }
   },

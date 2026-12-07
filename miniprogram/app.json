@@ -23,7 +23,7 @@
   },
   "window": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "简厨",
+    "navigationBarTitleText": "简厨食单",
     "navigationBarBackgroundColor": "#FFFDF8",
     "backgroundColor": "#FFFDF8",
     "backgroundTextStyle": "dark"

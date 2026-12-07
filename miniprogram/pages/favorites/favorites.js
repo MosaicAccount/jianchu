@@ -53,6 +53,6 @@ Page({
   },
 
   onShareAppMessage() {
-    return { title: '简厨 · 我的收藏菜谱', path: '/pages/favorites/favorites' }
+    return { title: '简厨食单 · 我的收藏菜谱', path: '/pages/favorites/favorites' }
   },
 })
