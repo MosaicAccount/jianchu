@@ -34,8 +34,6 @@ function buildInitial() {
   const catMap = {}
   app.globalData.categories.forEach((c) => { catMap[c.id] = c })
 
-  const g = app.globalData
-  const commit = g.dataCommit ? g.dataCommit.slice(0, 7) : ''
   const favs = app.loadFavorites()
   const list = favs
     .map((id) => app.getRecipeById(id))
@@ -47,7 +45,6 @@ function buildInitial() {
     list,
     // 失效的不静默丢弃，提示用户，由他决定是否清理
     missingCount: favs.length - list.length,
-    dataInfo: `菜谱数据 v${g.dataVersion}${commit ? ` · ${commit}` : ''} · 共 ${g.recipes.length} 道`,
   }
 }
 
@@ -59,8 +56,6 @@ Page({
     catMap: INITIAL.catMap,
     // 已失效的收藏数量（上游改名/下架导致 id 不存在）
     missingCount: INITIAL.missingCount,
-    // 数据版本说明，展示在页面底部
-    dataInfo: INITIAL.dataInfo,
   },
 
   onLoad() {

@@ -16,7 +16,9 @@
 }
 
 .list {
+  /* 底部那行数据版本撤掉后，这里留一点收尾空间，最后一张卡不贴着屏幕底 */
   padding-top: 16rpx;
+  padding-bottom: 40rpx;
 }
 
 /* 失效收藏提示条 */
@@ -52,9 +54,3 @@
   width: 300rpx;
 }
 
-.data-info {
-  padding: 40rpx 0 60rpx;
-  text-align: center;
-  font-size: 21rpx;
-  color: var(--text-3);
-}

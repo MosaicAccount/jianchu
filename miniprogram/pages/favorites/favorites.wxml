@@ -27,8 +27,5 @@
       <view class="empty-desc">在菜谱详情页点右上角的心形，\n把想做的菜存起来</view>
       <view class="btn btn-ghost empty-btn" bindtap="onGoHome">去逛逛菜谱</view>
     </view>
-
-    <!-- 数据版本：出问题时能一眼看出装的是哪一版 -->
-    <view wx:if="{{dataInfo}}" class="data-info">{{dataInfo}}</view>
   </view>
 </view>

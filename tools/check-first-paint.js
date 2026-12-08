@@ -163,7 +163,6 @@ for (const p of TAB_PAGES) {
   const d = cfg.data
   check('favorites: list 首帧非空', d.list.length === 2, `list=${d.list.length}`)
   check('favorites: missingCount 正确', d.missingCount === 1, `missing=${d.missingCount}`)
-  check('favorites: dataInfo 首帧非空', !!d.dataInfo, d.dataInfo)
   check('favorites: 卡片带 catName', d.list.every((r) => r.catName !== undefined))
 
   const inst = instantiate(cfg)
