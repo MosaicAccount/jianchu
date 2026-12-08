@@ -96,18 +96,25 @@ Page({
     // 输入防抖，300ms 后自动搜索
     if (this._timer) clearTimeout(this._timer)
     this._timer = setTimeout(() => {
+      this._timer = null
       this.setData({ submitted: keyword.trim() }, () => this.applySearch())
     }, 300)
   },
 
   onConfirm(e) {
-    if (this._timer) clearTimeout(this._timer)
+    if (this._timer) {
+      clearTimeout(this._timer)
+      this._timer = null
+    }
     const kw = (e.detail.value || this.data.keyword || '').trim()
     this.setData({ keyword: kw, submitted: kw }, () => this.applySearch())
   },
 
   onClear() {
-    if (this._timer) clearTimeout(this._timer)
+    if (this._timer) {
+      clearTimeout(this._timer)
+      this._timer = null
+    }
     this.setData({ keyword: '', submitted: '' }, () => this.applySearch())
   },
 
@@ -193,27 +200,46 @@ Page({
 
   // ---------- 筛选交互 ----------
 
+  /**
+   * 筛选条件变更的统一入口：先把还在防抖里的输入落定，再搜索。
+   *
+   * 输入用了 300ms 防抖，keyword 是「用户正在输入的」，submitted 才是「真正生效的」。
+   * 两者不一致时切分类，就会用「新分类 + 旧词」先搜一次：比如把「牛肉」改成「鸡蛋」
+   * 后立刻切到素菜，素菜里没有牛肉，会先闪一下空列表，等定时器到了才切回「鸡蛋」
+   * 恢复——用户看到的就是「啥也没有，过一会又好了」。所以筛选一律用当前输入框里的词。
+   */
+  commitFilter(patch) {
+    if (this._timer) {
+      clearTimeout(this._timer)
+      this._timer = null
+      // 重置会显式传 submitted，尊重它；其余筛选沿用输入框当前内容
+      if (patch.submitted === undefined) {
+        patch.submitted = (this.data.keyword || '').trim()
+      }
+    }
+    this.setData(patch, () => this.applySearch())
+  },
+
   onSelectCat(e) {
     const id = e.currentTarget.dataset.id
     if (id === this.data.activeCat) return
-    this.setData({ activeCat: id }, () => this.applySearch())
+    this.commitFilter({ activeCat: id })
   },
 
   onSelectDifficulty(e) {
     const id = Number(e.currentTarget.dataset.id)
     if (id === this.data.difficulty) return
-    this.setData({ difficulty: id }, () => this.applySearch())
+    this.commitFilter({ difficulty: id })
   },
 
   onSelectTime(e) {
     const id = e.currentTarget.dataset.id
     if (id === this.data.timeBucket) return
-    this.setData({ timeBucket: id }, () => this.applySearch())
+    this.commitFilter({ timeBucket: id })
   },
 
   onResetAll() {
-    if (this._timer) clearTimeout(this._timer)
-    this.setData({ keyword: '', submitted: '', ...DEFAULT_FILTER }, () => this.applySearch())
+    this.commitFilter({ keyword: '', submitted: '', ...DEFAULT_FILTER })
   },
 
   onShareAppMessage() {

@@ -150,6 +150,32 @@ for (const p of TAB_PAGES) {
   check('search: 搜「鸡蛋」filtering=true', inst.data.filtering === true)
   check('search: 搜「鸡蛋」有食材命中', Object.keys(inst.data.ingHits).length > 0,
     `hits=${Object.keys(inst.data.ingHits).length}`)
+
+  // 回归：输入防抖期间切分类，必须用输入框里的新词。
+  // 旧实现用还没落定的 submitted 先搜一次，素菜 + 旧词「牛肉」= 0 条，
+  // 300ms 后定时器才用「鸡蛋」搜出结果，用户就看到「先空后好」。
+  {
+    const realSetTimeout = global.setTimeout
+    const realClearTimeout = global.clearTimeout
+    const pending = new Map()
+    let seq = 0
+    global.setTimeout = (fn) => { const id = ++seq; pending.set(id, fn); return id }
+    global.clearTimeout = (id) => { pending.delete(id) }
+    try {
+      const r = instantiate(cfg)
+      r.setData({ keyword: '牛肉', submitted: '牛肉' }, () => r.applySearch())
+      r.onInput({ detail: { value: '鸡蛋' } })
+      r.onSelectCat({ currentTarget: { dataset: { id: 'vegetable_dish' } } })
+      check('search: 防抖中切分类用当前输入词', r.data.submitted === '鸡蛋',
+        `submitted=${r.data.submitted}`)
+      check('search: 防抖中切分类不会闪空列表', r.data.list.length > 0,
+        `list=${r.data.list.length}`)
+      check('search: 切分类后防抖已取消', pending.size === 0, `pending=${pending.size}`)
+    } finally {
+      global.setTimeout = realSetTimeout
+      global.clearTimeout = realClearTimeout
+    }
+  }
 }
 
 // ---------- 4. 收藏页首帧 ----------
