@@ -377,23 +377,11 @@
   padding: 28rpx;
   background: var(--bg-sunken);
   border-radius: var(--radius);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20rpx;
 }
 
 .source-text {
   font-size: 23rpx;
   color: var(--text-3);
-  flex: 1;
-}
-
-.source-link {
-  font-size: 23rpx;
-  color: var(--brand);
-  font-weight: 600;
-  flex: 0 0 auto;
 }
 
 .bottom-space {

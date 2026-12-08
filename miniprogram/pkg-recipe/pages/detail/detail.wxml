@@ -160,10 +160,10 @@
       </view>
     </view>
 
-    <!-- 来源 -->
+    <!-- 来源区只保留署名，不放复制按钮：
+         剪贴板属于隐私接口，为一个低价值功能去声明权限、多一轮审核解释，不划算 -->
     <view class="source">
       <view class="source-text">菜谱数据来自开源项目 HowToCook</view>
-      <view class="source-link" bindtap="onCopyName">复制菜名</view>
     </view>
 
     <view class="bottom-space"></view>

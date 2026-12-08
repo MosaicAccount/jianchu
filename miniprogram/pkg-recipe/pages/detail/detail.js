@@ -115,17 +115,6 @@ Page({
     wx.previewImage({ current: urls[idx], urls })
   },
 
-  // ---------- 复制 ----------
-
-  onCopyName() {
-    const r = this.data.recipe
-    if (!r) return
-    wx.setClipboardData({
-      data: r.n,
-      success: () => wx.showToast({ title: '菜名已复制', icon: 'none' }),
-    })
-  },
-
   onShareAppMessage() {
     const r = this.data.recipe
     return {
