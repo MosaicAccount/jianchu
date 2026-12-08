@@ -16,20 +16,6 @@
     </view>
   </view>
 
-  <!-- 热门关键词（无输入时展示） -->
-  <view wx:if="{{!submitted && !filtering}}" class="hot">
-    <view class="hot-title">大家都在搜</view>
-    <view class="hot-list">
-      <view
-        wx:for="{{hotKeywords}}"
-        wx:key="*this"
-        class="hot-item"
-        data-kw="{{item}}"
-        bindtap="onTapHot"
-      >{{item}}</view>
-    </view>
-  </view>
-
   <!-- 筛选区：与首页、随机页共用同一套胶囊（分类带数量角标，条件用凹陷底色） -->
   <view class="filters">
     <scroll-view class="filter-row chip-row" scroll-x enable-flex show-scrollbar="{{false}}">

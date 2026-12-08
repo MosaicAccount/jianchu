@@ -13,8 +13,6 @@ const { DIFFICULTY_FILTERS, TIME_FILTERS, DEFAULT_FILTER } = require('../../util
 
 const PAGE_SIZE = 20
 
-const HOT_KEYWORDS = ['鸡蛋', '土豆', '豆腐', '牛肉', '面条', '米饭', '虾', '排骨']
-
 /** 给菜谱补上分类名与 emoji，列表卡片要用 */
 function decorateRecipe(r, catMap) {
   const cat = catMap[r.c] || {}
@@ -64,7 +62,6 @@ Page({
     timeBucket: 'all',
     difficultyFilters: DIFFICULTY_FILTERS,
     timeFilters: TIME_FILTERS,
-    hotKeywords: HOT_KEYWORDS,
     list: INITIAL.list,
     total: INITIAL.total,
     hasMore: INITIAL.hasMore,
@@ -112,11 +109,6 @@ Page({
   onClear() {
     if (this._timer) clearTimeout(this._timer)
     this.setData({ keyword: '', submitted: '' }, () => this.applySearch())
-  },
-
-  onTapHot(e) {
-    const kw = e.currentTarget.dataset.kw
-    this.setData({ keyword: kw, submitted: kw }, () => this.applySearch())
   },
 
   // ---------- 搜索核心 ----------

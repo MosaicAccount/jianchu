@@ -46,42 +46,13 @@
   justify-content: center;
 }
 
-/* ---------- 热门 ---------- */
-
-.hot {
-  padding: 24rpx 32rpx 8rpx;
-}
-
-.hot-title {
-  font-size: 25rpx;
-  color: var(--text-3);
-  margin-bottom: 18rpx;
-}
-
-.hot-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16rpx;
-}
-
-.hot-item {
-  padding: 12rpx 26rpx;
-  background: var(--brand-soft);
-  color: var(--brand-deep);
-  font-size: 26rpx;
-  border-radius: 999rpx;
-}
-
-.hot-item:active {
-  opacity: 0.75;
-}
-
 /* ---------- 筛选 ---------- */
 
 /* 胶囊本体样式在 app.wxss 的「筛选胶囊」段，这里只管布局 */
 
 .filters {
-  padding: 12rpx 0 4rpx;
+  /* 热门关键词撤掉后，搜索框下面直接是胶囊行，上边距给足一点才不显得挤 */
+  padding: 20rpx 0 4rpx;
 }
 
 .filter-row {
