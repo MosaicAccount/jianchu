@@ -1,20 +1,8 @@
 <view class="page">
-  <!-- 品牌头部 -->
+  <!-- 品牌头部：搜索与随机都在底部 tabBar，这里不再放无文字的图标按钮让人猜 -->
   <view class="hero">
-    <view class="hero-row">
-      <view>
-        <view class="hero-title">简厨食单</view>
-        <view class="hero-sub">{{total}} 道菜谱 · 今天做点什么？</view>
-      </view>
-      <view class="hero-actions">
-        <view class="hero-btn" bindtap="onGoSearch">
-          <text class="hero-btn-icon">🔍</text>
-        </view>
-        <view class="hero-btn hero-btn-brand" bindtap="onGoRandom">
-          <text class="hero-btn-icon">🎲</text>
-        </view>
-      </view>
-    </view>
+    <view class="hero-title">简厨食单</view>
+    <view class="hero-sub">{{total}} 道菜谱 · 今天做点什么？</view>
   </view>
 
   <!-- 分类 -->

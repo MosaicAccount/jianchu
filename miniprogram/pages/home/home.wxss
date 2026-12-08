@@ -5,12 +5,6 @@
   background: linear-gradient(180deg, #FFF6EE 0%, var(--bg) 100%);
 }
 
-.hero-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
 .hero-title {
   font-size: 52rpx;
   font-weight: 800;
@@ -23,32 +17,6 @@
   margin-top: 8rpx;
   font-size: 25rpx;
   color: var(--text-3);
-}
-
-.hero-actions {
-  display: flex;
-  gap: 16rpx;
-  padding-top: 8rpx;
-}
-
-.hero-btn {
-  width: 76rpx;
-  height: 76rpx;
-  border-radius: 50%;
-  background: var(--card);
-  box-shadow: var(--shadow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hero-btn-brand {
-  background: var(--brand);
-}
-
-.hero-btn-icon {
-  font-size: 34rpx;
-  line-height: 1;
 }
 
 /* ---------- 分类与筛选 ---------- */

@@ -149,14 +149,6 @@ Page({
     this.setData({ ...DEFAULT_FILTER }, () => this.applyFilter())
   },
 
-  onGoSearch() {
-    wx.switchTab({ url: '/pages/search/search' })
-  },
-
-  onGoRandom() {
-    wx.switchTab({ url: '/pages/random/random' })
-  },
-
   onShareAppMessage() {
     return { title: '简厨食单 · 今天做点什么好？', path: '/pages/home/home' }
   },
