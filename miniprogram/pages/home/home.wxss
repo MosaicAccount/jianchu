@@ -51,68 +51,14 @@
   line-height: 1;
 }
 
-/* ---------- 分类 ---------- */
+/* ---------- 分类与筛选 ---------- */
+
+/* 胶囊本体样式在 app.wxss 的「筛选胶囊」段，这里只管布局 */
 
 .cats {
   white-space: nowrap;
   padding: 20rpx 0 4rpx;
 }
-
-.cat {
-  display: inline-flex;
-  align-items: center;
-  gap: 8rpx;
-  margin-left: 20rpx;
-  padding: 14rpx 24rpx;
-  background: var(--card);
-  border-radius: 999rpx;
-  box-shadow: var(--shadow);
-  transition: all 0.18s ease;
-}
-
-.cat:first-child {
-  margin-left: 32rpx;
-}
-
-.cat:last-child {
-  margin-right: 32rpx;
-}
-
-.cat-on {
-  background: var(--brand);
-  box-shadow: 0 6rpx 18rpx rgba(232, 98, 44, 0.28);
-}
-
-.cat-emoji {
-  font-size: 28rpx;
-  line-height: 1;
-}
-
-.cat-name {
-  font-size: 26rpx;
-  font-weight: 600;
-  color: var(--text-2);
-}
-
-.cat-on .cat-name {
-  color: #fff;
-}
-
-.cat-count {
-  font-size: 21rpx;
-  color: var(--text-3);
-  background: var(--bg-sunken);
-  padding: 0 10rpx;
-  border-radius: 999rpx;
-  line-height: 1.6;
-}
-
-.cat-on .cat-count {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.24);
-}
-
-/* ---------- 筛选 ---------- */
 
 .filters {
   padding: 16rpx 0 8rpx;
@@ -121,31 +67,6 @@
 .filter-row {
   white-space: nowrap;
   padding: 6rpx 0;
-}
-
-.chip {
-  display: inline-block;
-  margin-left: 16rpx;
-  padding: 10rpx 22rpx;
-  font-size: 24rpx;
-  color: var(--text-2);
-  background: var(--bg-sunken);
-  border-radius: 999rpx;
-  transition: all 0.15s ease;
-}
-
-.chip:first-child {
-  margin-left: 32rpx;
-}
-
-.chip:last-child {
-  margin-right: 32rpx;
-}
-
-.chip-on {
-  background: var(--brand-soft);
-  color: var(--brand-deep);
-  font-weight: 600;
 }
 
 /* ---------- 列表 ---------- */

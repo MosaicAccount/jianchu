@@ -26,6 +26,7 @@
     "navigationBarTitleText": "简厨食单",
     "navigationBarBackgroundColor": "#FFFDF8",
     "backgroundColor": "#FFFDF8",
+    "backgroundColorContent": "#FFFDF8",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {

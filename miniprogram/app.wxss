@@ -121,6 +121,104 @@ view, text, scroll-view, image, button, input {
   line-height: 1.4;
 }
 
+/* ---------- 筛选胶囊（三个页面共用一套） ---------- */
+
+/*
+ * 分类胶囊：白底 + 数量角标，视觉重量高于条件胶囊，因为它决定「看哪一类」。
+ * 条件胶囊（难度 / 耗时）：凹陷底色，选中用浅橙底深橙字，不用实心橙——
+ * 实心橙留给主操作按钮，否则一屏里全是橙色块，主次就没了。
+ */
+
+.cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 14rpx 24rpx;
+  background: var(--card);
+  border-radius: 999rpx;
+  box-shadow: var(--shadow);
+  transition: all 0.18s ease;
+}
+
+.cat-on {
+  background: var(--brand);
+  box-shadow: 0 6rpx 18rpx rgba(232, 98, 44, 0.28);
+}
+
+.cat-emoji {
+  font-size: 28rpx;
+  line-height: 1;
+}
+
+.cat-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.cat-on .cat-name {
+  color: #fff;
+}
+
+.cat-count {
+  font-size: 21rpx;
+  color: var(--text-3);
+  background: var(--bg-sunken);
+  padding: 0 10rpx;
+  border-radius: 999rpx;
+  line-height: 1.6;
+}
+
+.cat-on .cat-count {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.chip {
+  display: inline-block;
+  padding: 10rpx 22rpx;
+  font-size: 24rpx;
+  color: var(--text-2);
+  background: var(--bg-sunken);
+  border-radius: 999rpx;
+  transition: all 0.15s ease;
+}
+
+.chip-on {
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-weight: 600;
+}
+
+/* 横向滚动的胶囊行：左右留白与间距只在这里定义，页面里不再各写一套 */
+.chip-row {
+  white-space: nowrap;
+}
+
+.chip-row .cat {
+  margin-left: 20rpx;
+}
+
+.chip-row .cat:first-child {
+  margin-left: 32rpx;
+}
+
+.chip-row .cat:last-child {
+  margin-right: 32rpx;
+}
+
+.chip-row .chip {
+  margin-left: 16rpx;
+}
+
+.chip-row .chip:first-child {
+  margin-left: 32rpx;
+}
+
+.chip-row .chip:last-child {
+  margin-right: 32rpx;
+}
+
 /* ---------- 空状态 ---------- */
 
 .empty {

@@ -1,5 +1,6 @@
 {
   "navigationBarTitleText": "简厨食单",
+  "backgroundColorContent": "#FFF6EE",
   "usingComponents": {
     "recipe-card": "/components/recipe-card/index"
   }

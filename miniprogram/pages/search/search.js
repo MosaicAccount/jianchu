@@ -9,64 +9,83 @@
 
 const app = getApp()
 const { durationBucket, duration } = require('../../utils/util')
+const { DIFFICULTY_FILTERS, TIME_FILTERS, DEFAULT_FILTER } = require('../../utils/filters')
 
 const PAGE_SIZE = 20
 
-const DIFFICULTY_FILTERS = [
-  { id: 0, label: '全部' },
-  { id: 1, label: '★' },
-  { id: 2, label: '★★' },
-  { id: 3, label: '★★★' },
-  { id: 4, label: '★★★★' },
-  { id: 5, label: '★★★★★' },
-]
-
-const TIME_FILTERS = [
-  { id: 'all', label: '不限耗时' },
-  { id: 'quick', label: '15 分钟内' },
-  { id: 'normal', label: '30 分钟内' },
-  { id: 'slow', label: '1 小时内' },
-]
-
 const HOT_KEYWORDS = ['鸡蛋', '土豆', '豆腐', '牛肉', '面条', '米饭', '虾', '排骨']
+
+/** 给菜谱补上分类名与 emoji，列表卡片要用 */
+function decorateRecipe(r, catMap) {
+  const cat = catMap[r.c] || {}
+  return {
+    ...r,
+    catName: cat.name || '',
+    catEmoji: cat.emoji || '🍽',
+  }
+}
+
+/**
+ * 首屏数据在模块加载时就算好。
+ *
+ * 搜索页首次进入展示全部菜谱作为「随便看看」，这份数据同样要作为 data 初值，
+ * 否则首帧是空列表，等 onShow 里的 setData 回来才填上，切 tab 时会闪一下。
+ */
+function buildInitial() {
+  const cats = app.globalData.categories
+  const catMap = {}
+  cats.forEach((c) => { catMap[c.id] = c })
+
+  const filtered = app.globalData.recipes
+  const list = filtered.slice(0, PAGE_SIZE).map((r) => decorateRecipe(r, catMap))
+
+  return {
+    categories: [{ id: 'all', name: '全部', emoji: '🍽', count: filtered.length }].concat(cats),
+    catMap,
+    filtered,
+    list,
+    total: filtered.length,
+    hasMore: filtered.length > list.length,
+  }
+}
+
+const INITIAL = buildInitial()
 
 Page({
   data: {
     keyword: '',
     // 已提交的关键词（用于高亮与结果说明）
     submitted: '',
-    categories: [],
+    categories: INITIAL.categories,
+    // 显式列出而不是展开 DEFAULT_FILTER：tools/validate.js 静态解析 data 顶层键，
+    // 展开写法会让它认不出这些字段，校验告警会整片失效
     activeCat: 'all',
     difficulty: 0,
     timeBucket: 'all',
     difficultyFilters: DIFFICULTY_FILTERS,
     timeFilters: TIME_FILTERS,
     hotKeywords: HOT_KEYWORDS,
-    list: [],
-    total: 0,
-    hasMore: false,
+    list: INITIAL.list,
+    total: INITIAL.total,
+    hasMore: INITIAL.hasMore,
     // 是否处于「有筛选条件」状态
     filtering: false,
-    catMap: {},
+    catMap: INITIAL.catMap,
     // 食材命中提示：{ 菜谱id: [命中的食材] }
     ingHits: {},
   },
 
-  _filtered: [],
-  _page: 0,
+  _filtered: INITIAL.filtered,
+  _page: 1,
   _timer: null,
 
   onLoad() {
-    const catMap = {}
-    app.globalData.categories.forEach((c) => { catMap[c.id] = c })
-    this.setData({
-      categories: [{ id: 'all', name: '全部', emoji: '🍽' }].concat(app.globalData.categories),
-      catMap,
-    })
+    // 首屏数据已作为 data 初值，这里不再 setData，避免首帧后再整页重绘一次。
   },
 
   onShow() {
-    // 首次进入且无关键词时，展示全部菜谱作为「随便看看」
+    // 首次进入且无关键词时，展示全部菜谱作为「随便看看」。
+    // 首屏数据已由 data 初值提供，这里只兜底「列表被清空过」的情况。
     if (!this.data.submitted && !this.data.list.length) {
       this.applySearch()
     }
@@ -170,14 +189,7 @@ Page({
     const page = reset ? 0 : this._page
     const start = page * PAGE_SIZE
     const slice = this._filtered.slice(start, start + PAGE_SIZE)
-    const decorated = slice.map((r) => {
-      const cat = this.data.catMap[r.c] || {}
-      return {
-        ...r,
-        catName: cat.name || '',
-        catEmoji: cat.emoji || '🍽',
-      }
-    })
+    const decorated = slice.map((r) => decorateRecipe(r, this.data.catMap))
     const list = reset ? decorated : this.data.list.concat(decorated)
     this._page = page + 1
     this.setData({ list, hasMore: this._filtered.length > list.length })
@@ -209,9 +221,7 @@ Page({
 
   onResetAll() {
     if (this._timer) clearTimeout(this._timer)
-    this.setData({
-      keyword: '', submitted: '', activeCat: 'all', difficulty: 0, timeBucket: 'all',
-    }, () => this.applySearch())
+    this.setData({ keyword: '', submitted: '', ...DEFAULT_FILTER }, () => this.applySearch())
   },
 
   onShareAppMessage() {

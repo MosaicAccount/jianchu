@@ -1,14 +1,27 @@
+/**
+ * 随机页 · 今天吃什么
+ *
+ * 版式约定（改样式前先看这段）：
+ *  - 所有模块左右内边距统一 32rpx，标题、卡片、筛选、按钮的左边缘必须对齐，
+ *    之前 40/32 混用是「模块之间看着别扭」的主因
+ *  - 模块顺序固定为：标题 → 天数 → 筛选入口 → 结果 → 底部操作，
+ *    筛选收起时只占一行，点开才是半屏弹层（放底部要滚到底，放顶部三行太占版面）
+ *  - 卡片只有一种语言：白底 + --radius-lg + --shadow，不再混用胶囊和方块
+ */
+
 .page {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  /* 给固定操作栏留位置：内容不满一屏时筛选区也不会被压住 */
+  padding-bottom: calc(200rpx + env(safe-area-inset-bottom));
   background: linear-gradient(180deg, #FFF3E8 0%, var(--bg) 42%);
 }
 
 /* ---------- 头部 ---------- */
 
 .head {
-  padding: 40rpx 40rpx 8rpx;
+  padding: 40rpx 32rpx 0;
 }
 
 .head-title {
@@ -16,6 +29,7 @@
   font-weight: 800;
   letter-spacing: 1rpx;
   color: var(--text);
+  line-height: 1.25;
 }
 
 .head-sub {
@@ -24,48 +38,68 @@
   color: var(--text-3);
 }
 
-/* ---------- 天数 ---------- */
+/* ---------- 天数：连体分段控件 ---------- */
 
-.days {
-  padding: 24rpx 40rpx 0;
+.seg {
+  padding: 28rpx 32rpx 0;
 }
 
-.days-label {
+.seg-label {
   font-size: 23rpx;
   color: var(--text-3);
   margin-bottom: 12rpx;
 }
 
-.days-row {
+.seg-track {
   display: flex;
-  gap: 12rpx;
+  gap: 4rpx;
+  padding: 6rpx;
+  background: var(--bg-sunken);
+  border-radius: 999rpx;
 }
 
-.day {
+.seg-item {
   flex: 1;
-  height: 76rpx;
-  border-radius: 18rpx;
-  background: var(--card);
-  box-shadow: var(--shadow);
+  height: 64rpx;
+  border-radius: 999rpx;
   color: var(--text-2);
-  font-size: 28rpx;
+  font-size: 27rpx;
   font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.day-on {
+.seg-item-on {
   background: var(--brand);
   color: #fff;
-  box-shadow: 0 6rpx 18rpx rgba(232, 98, 44, 0.28);
+  box-shadow: 0 4rpx 12rpx rgba(232, 98, 44, 0.26);
 }
 
-/* ---------- 舞台 ---------- */
+/* ---------- 结果 ---------- */
 
 .stage {
-  padding: 28rpx 32rpx 8rpx;
+  padding: 28rpx 32rpx 0;
+}
+
+.stage-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 4rpx 14rpx;
+}
+
+.stage-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--text-2);
+  letter-spacing: 1rpx;
+}
+
+.stage-count {
+  font-size: 23rpx;
+  color: var(--text-3);
 }
 
 /* 每天一张卡 */
@@ -74,7 +108,7 @@
   background: var(--card);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
-  padding: 20rpx 22rpx 8rpx;
+  padding: 8rpx 24rpx;
   margin-bottom: 20rpx;
 }
 
@@ -82,12 +116,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 14rpx;
+  height: 84rpx;
   border-bottom: 1rpx solid var(--line);
 }
 
 .day-no {
-  font-size: 24rpx;
+  font-size: 25rpx;
   font-weight: 700;
   color: var(--text-2);
   letter-spacing: 1rpx;
@@ -95,19 +129,19 @@
 
 /* 每天道数的加减 */
 
-.day-count {
+.stepper {
   display: flex;
   align-items: center;
-  gap: 4rpx;
+  gap: 2rpx;
 }
 
-.count-btn {
+.step-btn {
   width: 52rpx;
   height: 52rpx;
   border-radius: 50%;
   background: var(--bg-sunken);
   color: var(--text-2);
-  font-size: 32rpx;
+  font-size: 30rpx;
   font-weight: 600;
   line-height: 1;
   display: flex;
@@ -115,12 +149,12 @@
   justify-content: center;
 }
 
-.count-btn-off {
-  opacity: 0.35;
+.step-off {
+  opacity: 0.32;
 }
 
-.count-num {
-  min-width: 76rpx;
+.step-num {
+  min-width: 84rpx;
   text-align: center;
   font-size: 23rpx;
   color: var(--text-3);
@@ -132,7 +166,7 @@
   display: flex;
   align-items: center;
   gap: 16rpx;
-  padding: 18rpx 0;
+  padding: 20rpx 0;
   border-bottom: 1rpx solid var(--line);
 }
 
@@ -140,9 +174,10 @@
   border-bottom: none;
 }
 
-.dish-pinned {
-  background: linear-gradient(90deg, rgba(253, 238, 231, 0.7) 0%, rgba(255, 255, 255, 0) 70%);
-  border-radius: 14rpx;
+/* 锁定态：整行淡橙底 + 左侧色条，一眼能看出哪些不会被换掉 */
+.dish-locked {
+  background: linear-gradient(90deg, rgba(253, 238, 231, 0.9) 0%, rgba(253, 238, 231, 0) 78%);
+  border-radius: 16rpx;
 }
 
 .dish-body {
@@ -154,9 +189,9 @@
 }
 
 .dish-thumb {
-  width: 116rpx;
-  height: 116rpx;
-  flex: 0 0 116rpx;
+  width: 112rpx;
+  height: 112rpx;
+  flex: 0 0 112rpx;
   border-radius: 16rpx;
   overflow: hidden;
   background: var(--bg-sunken);
@@ -178,7 +213,7 @@
 }
 
 .dish-emoji {
-  font-size: 52rpx;
+  font-size: 50rpx;
   line-height: 1;
   opacity: 0.75;
 }
@@ -221,21 +256,26 @@
 }
 
 .dish-cat {
+  align-self: flex-start;
   font-size: 20rpx;
   color: var(--text-3);
+  background: var(--bg-sunken);
+  padding: 0 12rpx;
+  border-radius: 999rpx;
+  line-height: 1.7;
 }
 
-/* 单道菜的操作 */
+/* 单道菜的操作：收藏在上、锁定在下，两枚控件同宽，右边缘对齐 */
 
 .dish-acts {
-  flex: 0 0 auto;
+  flex: 0 0 96rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10rpx;
 }
 
-.dish-fav {
+.act-fav {
   width: 56rpx;
   height: 56rpx;
   border-radius: 50%;
@@ -248,29 +288,32 @@
   line-height: 1;
 }
 
-.dish-fav-on {
+.act-fav-on {
   background: var(--brand-soft);
   color: var(--brand);
 }
 
-.pin {
-  font-size: 20rpx;
-  color: var(--text-3);
-  background: var(--bg-sunken);
-  padding: 4rpx 14rpx;
+.act-lock {
+  width: 96rpx;
+  height: 44rpx;
   border-radius: 999rpx;
-  line-height: 1.5;
+  background: var(--bg-sunken);
+  color: var(--text-3);
+  font-size: 20rpx;
+  line-height: 44rpx;
+  text-align: center;
   white-space: nowrap;
 }
 
-.pin-on {
-  color: var(--brand-deep);
+.act-lock-on {
   background: var(--brand-soft);
+  color: var(--brand-deep);
   font-weight: 600;
+  box-shadow: inset 0 0 0 1rpx rgba(199, 74, 24, 0.22);
 }
 
 .hint {
-  margin: 4rpx 4rpx 12rpx;
+  margin: 4rpx 4rpx 0;
   font-size: 22rpx;
   color: var(--text-3);
   line-height: 1.6;
@@ -281,9 +324,160 @@
   width: 260rpx;
 }
 
-/* ---------- 操作 ---------- */
+/* ---------- 筛选入口：一行摘要 ---------- */
 
-/* 多天多道时列表会超出一屏，操作栏固定在底部，避免要滚到底才能换一批 */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin: 24rpx 32rpx 0;
+  padding: 0 24rpx;
+  height: 84rpx;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+/* 有非默认筛选时亮一个小圆点，收起态也能看出「筛过」 */
+.filter-bar-dot {
+  flex: 0 0 12rpx;
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.filter-bar-dot-on {
+  background: var(--brand);
+}
+
+.filter-bar-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-bar-text-on {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.filter-bar-count {
+  flex: 0 0 auto;
+  font-size: 23rpx;
+  color: var(--text-3);
+}
+
+.filter-bar-arrow {
+  flex: 0 0 auto;
+  font-size: 30rpx;
+  line-height: 1;
+  color: var(--text-3);
+}
+
+/* ---------- 筛选弹层 ---------- */
+
+.sheet-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: rgba(43, 38, 34, 0.32);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.sheet-mask-on {
+  opacity: 1;
+  visibility: visible;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  max-height: 76vh;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--bg);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: 0 -8rpx 32rpx rgba(90, 70, 50, 0.12);
+  transform: translateY(102%);
+  transition: transform 0.24s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.sheet-on {
+  transform: translateY(0);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 32rpx 32rpx 20rpx;
+}
+
+.sheet-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.sheet-count {
+  font-size: 23rpx;
+  color: var(--text-3);
+}
+
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 32rpx;
+}
+
+.sheet-group {
+  padding: 16rpx 0 20rpx;
+}
+
+.sheet-key {
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-bottom: 12rpx;
+}
+
+/* 弹层里条件全部铺开换行，不再横向滑动，一眼看全 */
+.sheet-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.sheet-foot {
+  display: flex;
+  gap: 20rpx;
+  padding: 20rpx 32rpx 24rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.sheet-reset {
+  flex: 0 0 200rpx;
+}
+
+.sheet-done {
+  flex: 1;
+}
+
+/* ---------- 底部操作 ---------- */
+
 .actions {
   position: fixed;
   left: 0;
@@ -293,7 +487,19 @@
   display: flex;
   gap: 20rpx;
   padding: 24rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, rgba(255, 253, 248, 0) 0%, var(--bg) 34%);
+  /* 实底 + 上方一段渐隐：纯渐变会让滚到中段的卡片文字从按钮上方透出来 */
+  background: var(--bg);
+}
+
+.actions::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 48rpx;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0) 0%, var(--bg) 100%);
 }
 
 .act-main {
@@ -301,54 +507,9 @@
 }
 
 .act-reset {
-  flex: 0 0 220rpx;
+  flex: 0 0 200rpx;
 }
 
 .act-disabled {
   opacity: 0.6;
-}
-
-/* ---------- 筛选 ---------- */
-
-.filters {
-  margin-top: auto;
-  /* 给固定操作栏留出空间，最后一行筛选不会被挡住 */
-  padding: 20rpx 0 220rpx;
-}
-
-.filter-label {
-  padding: 0 40rpx 12rpx;
-  font-size: 23rpx;
-  color: var(--text-3);
-}
-
-.filter-row {
-  white-space: nowrap;
-  padding: 6rpx 0;
-}
-
-.chip {
-  display: inline-block;
-  margin-left: 16rpx;
-  padding: 10rpx 22rpx;
-  font-size: 24rpx;
-  color: var(--text-2);
-  background: var(--card);
-  border-radius: 999rpx;
-  box-shadow: var(--shadow);
-}
-
-.chip:first-child {
-  margin-left: 32rpx;
-}
-
-.chip:last-child {
-  margin-right: 32rpx;
-}
-
-.chip-on {
-  background: var(--brand);
-  color: #fff;
-  font-weight: 600;
-  box-shadow: 0 4rpx 14rpx rgba(232, 98, 44, 0.3);
 }

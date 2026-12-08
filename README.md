@@ -10,7 +10,7 @@
 | --- | --- |
 | 菜谱浏览 | 按 10 个分类浏览，支持难度、耗时筛选 |
 | 搜索 | 菜名、食材、难度、菜谱类型四个维度，可叠加筛选 |
-| 随机挑选 | 一次随机 1~7 天，每天道数各自可调（周一 2 道、周三 4 道）；满意的单道菜可固定，换一批时只重抽没固定的 |
+| 随机挑选 | 一次随机 1~7 天，每天道数各自可调（周一 2 道、周三 4 道）；满意的单道菜可锁定，换一批时只重抽没锁定的 |
 | 菜谱详情 | 原料、用量计算、分步操作（可勾选打勾）、成品与步骤图 |
 | 收藏 | 本地存储，不依赖登录 |
 
@@ -47,11 +47,15 @@ miniprogram/pkg-recipe/images/steps/    分包 · 步骤图
 ### 3. 校验
 
 ```bash
-node tools/validate.js
+npm run check          # 静态校验 + 首屏渲染校验
 ```
 
-会检查页面文件完整性、组件引用、事件绑定、data 字段、WXML 闭合、
-CSS 变量、以及主包/分包体积是否超限。
+`node tools/validate.js` 检查页面文件完整性、组件引用、事件绑定、data 字段、
+WXML 闭合、CSS 变量、以及主包/分包体积是否超限。
+
+`node tools/check-first-paint.js` 用一套最小的小程序运行时模拟直接跑四个 tab 页，
+断言首帧数据非空、`onLoad` 不再 `setData`、`onShow` 在数据没变时不重绘——
+这几条是「切 tab 白屏闪一下」的回归防线，详见下面「为什么切 tab 会白屏」。
 
 ## 分支与发布
 
@@ -62,7 +66,7 @@ CSS 变量、以及主包/分包体积是否超限。
 
 ```bash
 # 1. 在 dev 上开发并校验
-node tools/validate.js
+npm run check
 
 # 2. 合并到 main
 git checkout main && git merge dev
@@ -81,7 +85,7 @@ git tag v1.0.0 && git push origin main --tags
 
 ```bash
 node tools/sync-upstream.js    # 拉取上游 + 重新生成数据与图片
-node tools/validate.js         # 校验
+npm run check                  # 校验
 git add -A && git commit       # 提交到 dev
 ```
 
@@ -114,7 +118,8 @@ miniprogram/
 
 tools/
 ├── build-data.js                    数据构建脚本
-└── validate.js                      静态校验脚本
+├── validate.js                      静态校验脚本
+└── check-first-paint.js             首屏渲染校验（切 tab 白屏的回归防线）
 ```
 
 ## 几个设计决定
@@ -131,6 +136,25 @@ tools/
 **为什么没有后端？**
 数据是静态的，全部打包进小程序，不需要服务器、不需要云开发、
 不需要登录，断网也能用。菜谱更新时重新跑一次构建脚本即可。
+
+**为什么切 tab 会白屏？**
+第一次切到某个 tab 时，微信要新建一个 WebView 来渲染那个页面。webview 模式下
+页面背景分三层，从下到上依次是：窗口背景（`backgroundColor`）、页面容器背景
+（`backgroundColorContent`）、`page` 选择器的背景。容器背景**默认是白色**，
+在页面 WXSS 生效之前就会先按白色绘制一帧，这就是那一下白闪。
+
+叠加的第二个因素是首帧数据：`data` 初值如果是空数组，首帧渲染出来就是一张空页面，
+等 `onLoad` / `onShow` 里的 `setData` 回来才填上内容，于是又重绘一次。
+
+对应的两条修法：
+
+1. `app.json` 的 `window` 和四个 tab 页的 `.json` 都配上 `backgroundColorContent`，
+   取值对齐各页顶部渐变的起始色（`#FFF6EE` / `#FFF3E8`），首帧颜色直接连续
+2. 首屏数据在**模块加载时**就算好，直接作为 `data` 初值；`onLoad` 不再 `setData`，
+   `onShow` 在数据没变化时也不 `setData`。随机页的首屏计划同理——直接给最终结果，
+   老虎机动画只留给用户主动点「换一批」时用
+
+`tools/check-first-paint.js` 把这两条固化成了断言，改动页面时跑一下就知道有没有退化。
 
 **包体积还有多少余量？**
 主包 1.26MB / 2MB（余 760KB），分包 1.32MB / 2MB（余 680KB）。

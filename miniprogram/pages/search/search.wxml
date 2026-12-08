@@ -30,19 +30,23 @@
     </view>
   </view>
 
-  <!-- 筛选区 -->
+  <!-- 筛选区：与首页、随机页共用同一套胶囊（分类带数量角标，条件用凹陷底色） -->
   <view class="filters">
-    <scroll-view class="filter-row" scroll-x enable-flex show-scrollbar="{{false}}">
+    <scroll-view class="filter-row chip-row" scroll-x enable-flex show-scrollbar="{{false}}">
       <view
         wx:for="{{categories}}"
         wx:key="id"
-        class="chip {{activeCat === item.id ? 'chip-on' : ''}}"
+        class="cat {{activeCat === item.id ? 'cat-on' : ''}}"
         data-id="{{item.id}}"
         bindtap="onSelectCat"
-      >{{item.emoji}} {{item.name}}</view>
+      >
+        <text class="cat-emoji">{{item.emoji}}</text>
+        <text class="cat-name">{{item.name}}</text>
+        <text wx:if="{{item.count}}" class="cat-count">{{item.count}}</text>
+      </view>
     </scroll-view>
 
-    <scroll-view class="filter-row" scroll-x enable-flex show-scrollbar="{{false}}">
+    <scroll-view class="filter-row chip-row" scroll-x enable-flex show-scrollbar="{{false}}">
       <view
         wx:for="{{difficultyFilters}}"
         wx:key="id"
@@ -52,7 +56,7 @@
       >{{item.label}}</view>
     </scroll-view>
 
-    <scroll-view class="filter-row" scroll-x enable-flex show-scrollbar="{{false}}">
+    <scroll-view class="filter-row chip-row" scroll-x enable-flex show-scrollbar="{{false}}">
       <view
         wx:for="{{timeFilters}}"
         wx:key="id"

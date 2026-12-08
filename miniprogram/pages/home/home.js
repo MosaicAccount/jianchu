@@ -7,55 +7,73 @@
 
 const app = getApp()
 const { durationBucket } = require('../../utils/util')
+const { DIFFICULTY_FILTERS, TIME_FILTERS, DEFAULT_FILTER } = require('../../utils/filters')
 
 const PAGE_SIZE = 20
 
-const DIFFICULTY_FILTERS = [
-  { id: 0, label: '全部难度' },
-  { id: 1, label: '★ 很简单' },
-  { id: 2, label: '★★ 简单' },
-  { id: 3, label: '★★★ 适中' },
-  { id: 4, label: '★★★★ 有点难' },
-  { id: 5, label: '★★★★★ 有挑战' },
-]
+/** 给菜谱补上分类名与 emoji，列表卡片要用 */
+function decorateRecipe(r, catMap) {
+  const cat = catMap[r.c] || {}
+  return {
+    ...r,
+    catName: cat.name || '',
+    catEmoji: cat.emoji || '🍽',
+  }
+}
 
-const TIME_FILTERS = [
-  { id: 'all', label: '不限耗时' },
-  { id: 'quick', label: '15 分钟内' },
-  { id: 'normal', label: '30 分钟内' },
-  { id: 'slow', label: '1 小时内' },
-]
+/**
+ * 首屏数据在模块加载时就算好。
+ *
+ * 页面 data 的初值会随页面初始化一起发给视图层，是首帧渲染的唯一数据源。
+ * 初值若是空数组，首帧就是一张空页面，等 onLoad 里的 setData 回来才填上内容，
+ * 切 tab 时看到的那一下白屏闪烁，主要就是这次「空 → 有」的重绘。
+ * 这里把默认筛选（全部）的第一页直接算出来，首帧即有内容。
+ */
+function buildInitial() {
+  const cats = app.globalData.categories
+  const catMap = {}
+  cats.forEach((c) => { catMap[c.id] = c })
+
+  const filtered = app.globalData.recipes
+  const list = filtered.slice(0, PAGE_SIZE).map((r) => decorateRecipe(r, catMap))
+
+  return {
+    categories: [{ id: 'all', name: '全部', emoji: '🍽', count: filtered.length }].concat(cats),
+    catMap,
+    filtered,
+    list,
+    total: filtered.length,
+    hasMore: filtered.length > list.length,
+  }
+}
+
+const INITIAL = buildInitial()
 
 Page({
   data: {
-    categories: [],
+    categories: INITIAL.categories,
+    // 显式列出而不是展开 DEFAULT_FILTER：tools/validate.js 静态解析 data 顶层键，
+    // 展开写法会让它认不出这些字段，校验告警会整片失效
     activeCat: 'all',
     difficulty: 0,
     timeBucket: 'all',
     difficultyFilters: DIFFICULTY_FILTERS,
     timeFilters: TIME_FILTERS,
-    list: [],
-    total: 0,
-    hasMore: false,
+    list: INITIAL.list,
+    total: INITIAL.total,
+    hasMore: INITIAL.hasMore,
     loadingMore: false,
     // 分类 emoji 映射，供卡片兜底图使用
-    catMap: {},
+    catMap: INITIAL.catMap,
   },
 
   // 当前筛选后的完整结果（不放进 data，避免 setData 传输大数组）
-  _filtered: [],
-  _page: 0,
+  _filtered: INITIAL.filtered,
+  _page: 1,
 
   onLoad() {
-    const catMap = {}
-    app.globalData.categories.forEach((c) => { catMap[c.id] = c })
-
-    this.setData({
-      categories: [{ id: 'all', name: '全部', emoji: '🍽', count: app.globalData.recipes.length }]
-        .concat(app.globalData.categories),
-      catMap,
-    })
-    this.applyFilter()
+    // 首屏数据已在模块加载时算好并作为 data 初值，这里不再 setData，
+    // 避免首帧渲染完成后再整页重绘一次（切 tab 时的白屏闪烁来源之一）。
   },
 
   onShow() {
@@ -97,12 +115,7 @@ Page({
   },
 
   decorate(r) {
-    const cat = this.data.catMap[r.c] || {}
-    return {
-      ...r,
-      catName: cat.name || '',
-      catEmoji: cat.emoji || '🍽',
-    }
+    return decorateRecipe(r, this.data.catMap)
   },
 
   onReachBottom() {
@@ -133,7 +146,7 @@ Page({
   },
 
   onResetFilter() {
-    this.setData({ activeCat: 'all', difficulty: 0, timeBucket: 'all' }, () => this.applyFilter())
+    this.setData({ ...DEFAULT_FILTER }, () => this.applyFilter())
   },
 
   onGoSearch() {

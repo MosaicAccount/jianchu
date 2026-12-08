@@ -18,7 +18,7 @@
   </view>
 
   <!-- 分类 -->
-  <scroll-view class="cats" scroll-x enable-flex show-scrollbar="{{false}}">
+  <scroll-view class="cats chip-row" scroll-x enable-flex show-scrollbar="{{false}}">
     <view
       wx:for="{{categories}}"
       wx:key="id"
@@ -34,7 +34,7 @@
 
   <!-- 筛选 -->
   <view class="filters">
-    <scroll-view class="filter-row" scroll-x enable-flex show-scrollbar="{{false}}">
+    <scroll-view class="filter-row chip-row" scroll-x enable-flex show-scrollbar="{{false}}">
       <view
         wx:for="{{difficultyFilters}}"
         wx:key="id"
@@ -44,7 +44,7 @@
       >{{item.label}}</view>
     </scroll-view>
 
-    <scroll-view class="filter-row" scroll-x enable-flex show-scrollbar="{{false}}">
+    <scroll-view class="filter-row chip-row" scroll-x enable-flex show-scrollbar="{{false}}">
       <view
         wx:for="{{timeFilters}}"
         wx:key="id"

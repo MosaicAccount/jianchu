@@ -1,5 +1,6 @@
 {
   "navigationBarTitleText": "我的收藏",
+  "backgroundColorContent": "#FFF6EE",
   "usingComponents": {
     "recipe-card": "/components/recipe-card/index"
   }

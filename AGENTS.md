@@ -18,7 +18,7 @@ dev  ──●──●──●──●──●──●──▶  日常开�
 
 **先发布版本，再发布小程序。** 顺序不能颠倒：
 
-1. 在 `dev` 上完成开发，`node tools/validate.js` 通过
+1. 在 `dev` 上完成开发，`npm run check` 通过
 2. 合并 `dev` → `main`
 3. 在 `main` 上打 tag（如 `v1.0.0`）并推送
 4. 用微信开发者工具上传小程序，版本号与 tag 对应
@@ -33,7 +33,7 @@ dev  ──●──●──●──●──●──●──▶  日常开�
 
 ```bash
 node tools/sync-upstream.js    # 拉取上游 + 重新生成数据与图片
-node tools/validate.js         # 校验
+npm run check                  # 校验
 git add -A && git commit       # 提交到 dev
 ```
 
@@ -53,10 +53,27 @@ git add -A && git commit       # 提交到 dev
 ## 提交前检查
 
 ```bash
-node tools/validate.js
+npm run check
 ```
 
-会检查页面文件完整性、组件引用、事件绑定、data 字段、WXML 闭合、CSS 变量、以及主包/分包体积是否超限。**校验不通过不要提交。**
+等价于依次跑两个脚本：
+
+- `node tools/validate.js` — 页面文件完整性、组件引用、事件绑定、data 字段、WXML 闭合、CSS 变量、主包/分包体积
+- `node tools/check-first-paint.js` — 首屏渲染：`backgroundColorContent` 是否配置、四个 tab 页的 `data` 初值是否非空、`onLoad`/`onShow` 是否有多余的 `setData`
+
+**校验不通过不要提交。**
+
+## 首屏渲染约定
+
+切 tab 时白屏闪一下，是「容器背景默认白色」+「首帧空数据」两件事叠加的结果。
+改页面时守住这两条：
+
+1. **每个 tab 页的 `.json` 都要配 `backgroundColorContent`**，取值对齐该页顶部渐变的起始色。
+   不配就退回 `app.json` 的 `#FFFDF8`，和页面顶部的暖色渐变仍有色差。
+2. **首屏数据在模块加载时算好，直接作为 `data` 初值**，不要留空数组等 `onLoad` 里 `setData`。
+   `onShow` 只在数据真的变了时才 `setData`（收藏态同步这类）。
+
+随机页的首屏计划同理：直接给最终结果，老虎机动画只留给用户主动点「换一批」时用。
 
 ## 包体积红线
 

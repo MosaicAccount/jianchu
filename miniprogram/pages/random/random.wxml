@@ -1,25 +1,39 @@
 <view class="page">
   <view class="head">
     <view class="head-title">{{days > 1 ? days + ' 天吃什么' : '今天吃什么'}}</view>
-    <view class="head-sub">{{days > 1 ? '满意的先固定，剩下的再换一批' : '选不出来的时候，交给运气'}}</view>
+    <view class="head-sub">{{days > 1 ? '满意的先锁定，剩下的再换一批' : '选不出来的时候，交给运气'}}</view>
   </view>
 
-  <!-- 天数 -->
-  <view class="days">
-    <view class="days-label">随机天数</view>
-    <view class="days-row">
+  <!-- 随机天数：连体分段控件，比 7 个独立方块更轻，也不抢结果区的视觉重量 -->
+  <view class="seg">
+    <view class="seg-label">随机天数</view>
+    <view class="seg-track">
       <view
         wx:for="{{dayOptions}}"
         wx:key="*this"
-        class="day {{days === item ? 'day-on' : ''}}"
+        class="seg-item {{days === item ? 'seg-item-on' : ''}}"
         data-days="{{item}}"
         bindtap="onSelectDays"
       >{{item}}</view>
     </view>
   </view>
 
+  <!-- 筛选入口：收起时只占一行，点开才是半屏弹层。
+       放底部要滚到底才够得着，放顶部三行又太占版面，折中成「一行摘要 + 弹层」 -->
+  <view class="filter-bar" bindtap="onOpenFilter">
+    <view class="filter-bar-dot {{filterDirty ? 'filter-bar-dot-on' : ''}}"></view>
+    <view class="filter-bar-text {{filterDirty ? 'filter-bar-text-on' : ''}}">{{filterSummary}}</view>
+    <view class="filter-bar-count">{{poolSize}} 道</view>
+    <view class="filter-bar-arrow">›</view>
+  </view>
+
   <!-- 结果 -->
   <view class="stage">
+    <view wx:if="{{poolSize}}" class="stage-head">
+      <view class="stage-title">{{days > 1 ? days + ' 天菜单' : '今日菜单'}}</view>
+      <view class="stage-count">共 {{totalDishes}} 道</view>
+    </view>
+
     <!-- 空池 -->
     <view wx:if="{{!poolSize}}" class="empty">
       <view class="empty-emoji">🍽</view>
@@ -31,16 +45,16 @@
     <block wx:else>
       <view wx:for="{{plan}}" wx:for-item="dayItem" wx:key="day" class="day-card">
         <view class="day-head">
-          <view class="day-no">第 {{dayItem.day}} 天</view>
-          <view class="day-count">
+          <view class="day-no">{{days > 1 ? '第 ' + dayItem.day + ' 天' : '今天'}}</view>
+          <view class="stepper">
             <view
-              class="count-btn {{dayItem.dishes.length <= minDishes ? 'count-btn-off' : ''}}"
+              class="step-btn {{dayItem.dishes.length <= minDishes ? 'step-off' : ''}}"
               data-day="{{dayItem.day}}"
               catchtap="onRemoveDish"
             >−</view>
-            <text class="count-num">{{dayItem.dishes.length}} 道</text>
+            <text class="step-num">{{dayItem.dishes.length}} 道</text>
             <view
-              class="count-btn {{dayItem.dishes.length >= maxDishes ? 'count-btn-off' : ''}}"
+              class="step-btn {{dayItem.dishes.length >= maxDishes ? 'step-off' : ''}}"
               data-day="{{dayItem.day}}"
               catchtap="onAddDish"
             >+</view>
@@ -52,7 +66,7 @@
           wx:for-item="dish"
           wx:for-index="di"
           wx:key="id"
-          class="dish {{dish.pinned ? 'dish-pinned' : ''}}"
+          class="dish {{dish.pinned ? 'dish-locked' : ''}}"
         >
           <view class="dish-body" data-id="{{dish.id}}" bindtap="onOpenDetail">
             <view class="dish-thumb">
@@ -82,16 +96,16 @@
 
           <view class="dish-acts">
             <view
-              class="dish-fav {{dish.fav ? 'dish-fav-on' : ''}}"
+              class="act-fav {{dish.fav ? 'act-fav-on' : ''}}"
               data-id="{{dish.id}}"
               catchtap="onToggleFav"
             >{{dish.fav ? '♥' : '♡'}}</view>
             <view
-              class="pin {{dish.pinned ? 'pin-on' : ''}}"
+              class="act-lock {{dish.pinned ? 'act-lock-on' : ''}}"
               data-day="{{dayItem.day}}"
               data-idx="{{di}}"
               catchtap="onTogglePin"
-            >{{dish.pinned ? '📌' : '固定'}}</view>
+            >{{dish.pinned ? '已锁定' : '锁定'}}</view>
           </view>
         </view>
       </view>
@@ -100,7 +114,7 @@
     </block>
   </view>
 
-  <!-- 操作 -->
+  <!-- 操作：固定在底部，多天多道时不用滚到底才能换 -->
   <view wx:if="{{poolSize}}" class="actions">
     <view class="btn btn-primary act-main {{rolling ? 'act-disabled' : ''}}" bindtap="onRoll">
       {{rollLabel}}
@@ -112,38 +126,62 @@
     >全部重来</view>
   </view>
 
-  <!-- 筛选 -->
-  <view class="filters">
-    <view class="filter-label">范围 · 共 {{poolSize}} 道</view>
+  <!-- 筛选弹层：三组条件全部铺开，不用横向滑动 -->
+  <view class="sheet-mask {{filterOpen ? 'sheet-mask-on' : ''}}" bindtap="onCloseFilter"></view>
+  <view class="sheet {{filterOpen ? 'sheet-on' : ''}}" catchtouchmove="noop">
+    <view class="sheet-head">
+      <view class="sheet-title">筛选范围</view>
+      <view class="sheet-count">共 {{poolSize}} 道</view>
+    </view>
 
-    <scroll-view class="filter-row" scroll-x enable-flex show-scrollbar="{{false}}">
-      <view
-        wx:for="{{categories}}"
-        wx:key="id"
-        class="chip {{activeCat === item.id ? 'chip-on' : ''}}"
-        data-id="{{item.id}}"
-        bindtap="onSelectCat"
-      >{{item.emoji}} {{item.name}}</view>
+    <scroll-view class="sheet-body" scroll-y>
+      <view class="sheet-group">
+        <view class="sheet-key">分类</view>
+        <view class="sheet-chips">
+          <view
+            wx:for="{{categories}}"
+            wx:key="id"
+            class="cat {{activeCat === item.id ? 'cat-on' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onSelectCat"
+          >
+            <text class="cat-emoji">{{item.emoji}}</text>
+            <text class="cat-name">{{item.name}}</text>
+            <text wx:if="{{item.count}}" class="cat-count">{{item.count}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="sheet-group">
+        <view class="sheet-key">难度</view>
+        <view class="sheet-chips">
+          <view
+            wx:for="{{difficultyFilters}}"
+            wx:key="id"
+            class="chip {{difficulty === item.id ? 'chip-on' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onSelectDifficulty"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="sheet-group">
+        <view class="sheet-key">耗时</view>
+        <view class="sheet-chips">
+          <view
+            wx:for="{{timeFilters}}"
+            wx:key="id"
+            class="chip {{timeBucket === item.id ? 'chip-on' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onSelectTime"
+          >{{item.label}}</view>
+        </view>
+      </view>
     </scroll-view>
 
-    <scroll-view class="filter-row" scroll-x enable-flex show-scrollbar="{{false}}">
-      <view
-        wx:for="{{difficultyFilters}}"
-        wx:key="id"
-        class="chip {{difficulty === item.id ? 'chip-on' : ''}}"
-        data-id="{{item.id}}"
-        bindtap="onSelectDifficulty"
-      >{{item.label}}</view>
-    </scroll-view>
-
-    <scroll-view class="filter-row" scroll-x enable-flex show-scrollbar="{{false}}">
-      <view
-        wx:for="{{timeFilters}}"
-        wx:key="id"
-        class="chip {{timeBucket === item.id ? 'chip-on' : ''}}"
-        data-id="{{item.id}}"
-        bindtap="onSelectTime"
-      >{{item.label}}</view>
-    </scroll-view>
+    <view class="sheet-foot">
+      <view class="btn btn-ghost sheet-reset" bindtap="onResetFilter">重置</view>
+      <view class="btn btn-primary sheet-done" bindtap="onCloseFilter">完成</view>
+    </view>
   </view>
 </view>
