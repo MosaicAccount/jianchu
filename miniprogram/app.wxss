@@ -65,6 +65,101 @@ view, text, scroll-view, image, button, input {
   overflow: hidden;
 }
 
+/* ---------- 菜谱卡片行（列表卡片与随机页共用） ---------- */
+
+/*
+ * 同一道菜会在两个地方出现：列表页的整张卡片（components/recipe-card），
+ * 和随机页「每天」分组里的那一行。外层容器不同——一个自带白底投影，
+ * 一个是分组卡片里的一行——但行内的东西必须一模一样：112rpx 缩略图、
+ * 30rpx 两行标题、一行「难度 + 耗时」、左下角分类小胶囊。
+ * 同一道菜在两个页面长得不一样，是最容易让人出戏的细节，所以行内样式只写在这里。
+ *
+ * 两点约束：
+ *  1. recipe-card 必须开 styleIsolation: 'apply-shared'，组件默认隔离会让这些类失效
+ *  2. 两处都只写自己的外层容器，行进来的类直接用，不要再各写一套
+ */
+
+.rr-row {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  min-width: 0;
+}
+
+.rr-thumb {
+  width: 112rpx;
+  height: 112rpx;
+  flex: 0 0 112rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+  background: var(--bg-sunken);
+}
+
+.rr-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 无封面兜底：暖色渐变 + 分类 emoji，199 道没图的菜在列表里也不显残缺 */
+.rr-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #FDF1E7 0%, #F5E3D0 100%);
+}
+
+.rr-emoji {
+  font-size: 50rpx;
+  line-height: 1;
+  opacity: 0.75;
+}
+
+.rr-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.rr-name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.rr-meta {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex-wrap: wrap;
+}
+
+.rr-time {
+  font-size: 21rpx;
+  color: var(--text-2);
+}
+
+/* 分类胶囊另起一行左对齐：跟标题对齐比甩到右边缘更好扫 */
+.rr-cat {
+  align-self: flex-start;
+  font-size: 20rpx;
+  color: var(--text-3);
+  background: var(--bg-sunken);
+  padding: 0 12rpx;
+  border-radius: 999rpx;
+  line-height: 1.7;
+}
+
 /* ---------- 文字 ---------- */
 
 .h1 {

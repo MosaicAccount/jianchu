@@ -7,6 +7,8 @@
  *  - 模块顺序固定为：标题 → 天数 → 筛选入口 → 结果 → 底部操作，
  *    筛选收起时只占一行，点开才是半屏弹层（放底部要滚到底，放顶部三行太占版面）
  *  - 卡片只有一种语言：白底 + --radius-lg + --shadow，不再混用胶囊和方块
+ *  - 单道菜那一行的内部样式（缩略图 / 标题 / 信息行 / 分类胶囊）不在这个文件里，
+ *    它是 rr-*，定义在 app.wxss，和列表页的 recipe-card 共用同一份
  */
 
 .page {
@@ -160,7 +162,7 @@
   color: var(--text-3);
 }
 
-/* 单道菜 */
+/* 单道菜：只是一行，外层的分隔线与锁定态归这里管 */
 
 .dish {
   display: flex;
@@ -180,89 +182,15 @@
   border-radius: 16rpx;
 }
 
+/* 行内结构（缩略图 / 标题 / 信息行 / 分类胶囊）来自 app.wxss 的 rr-*，
+   与列表卡片共用一份；这里只补「让出右侧操作位」这一件布局上的事 */
 .dish-body {
   flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 18rpx;
-}
-
-.dish-thumb {
-  width: 112rpx;
-  height: 112rpx;
-  flex: 0 0 112rpx;
-  border-radius: 16rpx;
-  overflow: hidden;
-  background: var(--bg-sunken);
-}
-
-.dish-img {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.dish-fallback {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #FDF1E7 0%, #F5E3D0 100%);
-}
-
-.dish-emoji {
-  font-size: 50rpx;
-  line-height: 1;
-  opacity: 0.75;
-}
-
-.dish-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6rpx;
-}
-
-.dish-name {
-  font-size: 30rpx;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.3;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
 }
 
 .dish-name-rolling {
   color: var(--text-3);
   font-weight: 600;
-}
-
-.dish-meta {
-  display: flex;
-  align-items: center;
-  gap: 10rpx;
-  flex-wrap: wrap;
-}
-
-.dish-time {
-  font-size: 21rpx;
-  color: var(--text-2);
-}
-
-.dish-cat {
-  align-self: flex-start;
-  font-size: 20rpx;
-  color: var(--text-3);
-  background: var(--bg-sunken);
-  padding: 0 12rpx;
-  border-radius: 999rpx;
-  line-height: 1.7;
 }
 
 /* 单道菜的操作：收藏在上、锁定在下，两枚控件同宽，右边缘对齐 */

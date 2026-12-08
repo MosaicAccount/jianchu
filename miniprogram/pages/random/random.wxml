@@ -68,29 +68,30 @@
           wx:key="id"
           class="dish {{dish.pinned ? 'dish-locked' : ''}}"
         >
-          <view class="dish-body" data-id="{{dish.id}}" bindtap="onOpenDetail">
-            <view class="dish-thumb">
+          <!-- 行内结构与列表卡片共用 app.wxss 的 rr-* 类，外层只负责分隔线和右侧操作位 -->
+          <view class="dish-body rr-row" data-id="{{dish.id}}" bindtap="onOpenDetail">
+            <view class="rr-thumb">
               <image
                 wx:if="{{dish.thumb}}"
-                class="dish-img"
+                class="rr-img"
                 src="{{dish.thumb}}"
                 mode="aspectFill"
                 lazy-load
               />
-              <view wx:else class="dish-fallback">
-                <text class="dish-emoji">{{dish.catEmoji}}</text>
+              <view wx:else class="rr-fallback">
+                <text class="rr-emoji">{{dish.catEmoji}}</text>
               </view>
             </view>
 
-            <view class="dish-info">
-              <view class="dish-name {{rolling && !dish.pinned ? 'dish-name-rolling' : ''}}">
+            <view class="rr-body">
+              <view class="rr-name {{rolling && !dish.pinned ? 'dish-name-rolling' : ''}}">
                 {{rolling && !dish.pinned ? (dish.rollName || '……') : dish.n}}
               </view>
-              <view class="dish-meta">
+              <view class="rr-meta">
                 <text class="lv lv-{{dish.d}}">{{dish.d}} 星 · {{dish.levelText}}</text>
-                <text wx:if="{{dish.timeText}}" class="dish-time">⏱ {{dish.timeText}}</text>
+                <text wx:if="{{dish.timeText}}" class="rr-time">⏱ {{dish.timeText}}</text>
               </view>
-              <view class="dish-cat">{{dish.catName}}</view>
+              <view class="rr-cat">{{dish.catName}}</view>
             </view>
           </view>
 

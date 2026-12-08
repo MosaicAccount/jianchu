@@ -1,27 +1,29 @@
-<view class="rc" bindtap="onTap" hover-class="rc-hover" hover-stay-time="60">
-  <view class="rc-thumb">
+<!--
+  列表卡片：白底外壳 + 随机页同一套行内样式（rr-*，定义在 app.wxss）。
+  外壳只管底、圆角、投影和内边距，行内元素不再单独写样式。
+-->
+<view class="rc rr-row" bindtap="onTap" hover-class="rc-hover" hover-stay-time="60">
+  <view class="rr-thumb">
     <image
       wx:if="{{thumb}}"
-      class="rc-img"
+      class="rr-img"
       src="{{thumb}}"
       mode="aspectFill"
       lazy-load
     />
-    <view wx:else class="rc-fallback">
-      <text class="rc-emoji">{{catEmoji}}</text>
+    <view wx:else class="rr-fallback">
+      <text class="rr-emoji">{{catEmoji}}</text>
     </view>
   </view>
 
-  <view class="rc-body">
-    <view class="rc-title">{{item.n}}</view>
+  <view class="rr-body">
+    <view class="rr-name">{{item.n}}</view>
 
-    <view wx:if="{{showSummary && item.s}}" class="rc-sum">{{item.s}}</view>
-
-    <view class="rc-meta">
-      <text class="lv {{lvClass}}">{{item.d}} 星</text>
-      <text wx:if="{{timeText}}" class="rc-dot">·</text>
-      <text wx:if="{{timeText}}" class="rc-time">{{timeText}}</text>
-      <text wx:if="{{catName}}" class="rc-cat">{{catName}}</text>
+    <view class="rr-meta">
+      <text class="lv {{lvClass}}">{{item.d}} 星 · {{levelText}}</text>
+      <text wx:if="{{timeText}}" class="rr-time">⏱ {{timeText}}</text>
     </view>
+
+    <view wx:if="{{catName}}" class="rr-cat">{{catName}}</view>
   </view>
 </view>
