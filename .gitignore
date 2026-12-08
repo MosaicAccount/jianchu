@@ -13,3 +13,6 @@ miniprogram_npm/
 
 # 构建中间产物
 /tmp/
+
+# WorkBuddy 本地协作数据（记忆与会话记录，只留本机，不入库）
+.workbuddy/
