@@ -129,8 +129,9 @@
 
   <!-- 筛选弹层：三组条件全部铺开，不用横向滑动 -->
   <view class="sheet-mask {{filterOpen ? 'sheet-mask-on' : ''}}" bindtap="onCloseFilter"></view>
-  <view class="sheet {{filterOpen ? 'sheet-on' : ''}}" catchtouchmove="noop">
-    <view class="sheet-head">
+  <view class="sheet {{filterOpen ? 'sheet-on' : ''}}">
+    <!-- 只在头尾拦截触摸滚动；拦截根节点会连 scroll-view 一起拦掉 -->
+    <view class="sheet-head" catchtouchmove="noop">
       <view class="sheet-title">筛选范围</view>
       <view class="sheet-count">共 {{poolSize}} 道</view>
     </view>
@@ -180,7 +181,7 @@
       </view>
     </scroll-view>
 
-    <view class="sheet-foot">
+    <view class="sheet-foot" catchtouchmove="noop">
       <view class="btn btn-ghost sheet-reset" bindtap="onResetFilter">重置</view>
       <view class="btn btn-primary sheet-done" bindtap="onCloseFilter">完成</view>
     </view>

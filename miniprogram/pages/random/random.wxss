@@ -335,7 +335,8 @@
   z-index: 21;
   display: flex;
   flex-direction: column;
-  max-height: 76vh;
+  /* 固定高度而不是只给 max-height：否则 scroll-view 按内容撑开，底部按钮会被内容盖住 */
+  height: 76vh;
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--bg);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -349,6 +350,7 @@
 }
 
 .sheet-head {
+  flex: none;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -367,7 +369,9 @@
 }
 
 .sheet-body {
+  /* height:0 让 flex 决定最终高度，scroll-view 拿到确定高度后才会真正滚动 */
   flex: 1;
+  height: 0;
   min-height: 0;
   padding: 0 32rpx;
 }
@@ -390,6 +394,7 @@
 }
 
 .sheet-foot {
+  flex: none;
   display: flex;
   gap: 20rpx;
   padding: 20rpx 32rpx 24rpx;
