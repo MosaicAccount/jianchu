@@ -115,11 +115,21 @@ Page({
     wx.previewImage({ current: urls[idx], urls })
   },
 
+  /**
+   * 转发给微信好友：带上菜谱 id，好友点开直接落到这道菜。
+   * 封面用主包里的缩略图（代码包路径，无需网络域名）；无封面的菜不传 imageUrl，
+   * 让微信退回默认截图，避免传空串导致分享卡片缺图。
+   */
   onShareAppMessage() {
     const r = this.data.recipe
-    return {
-      title: r ? `简厨食单 · ${r.n}的做法` : '简厨食单',
-      path: r ? `/pkg-recipe/pages/detail/detail?id=${encodeURIComponent(r.id)}` : '/pages/home/home',
+    if (!r) {
+      return { title: '简厨食单 · 今天做点什么好？', path: '/pages/home/home' }
     }
+    const share = {
+      title: `简厨食单 · ${r.n}的做法`,
+      path: `/pkg-recipe/pages/detail/detail?id=${encodeURIComponent(r.id)}`,
+    }
+    if (this.data.cover) share.imageUrl = this.data.cover
+    return share
   },
 })

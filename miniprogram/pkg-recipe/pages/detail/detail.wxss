@@ -38,6 +38,40 @@
   pointer-events: none;
 }
 
+/* 分享按钮与收藏同款圆形玻璃底。
+   微信给非 mini 的 button 内置了 button:not([size='mini']) { width: 184px }，
+   权重高于类选择器，不写 !important 就会被拉成 184px 宽的椭圆。 */
+.share-btn {
+  position: absolute;
+  top: 28rpx;
+  right: 124rpx;
+  width: 80rpx !important;
+  height: 80rpx !important;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10rpx);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+
+/* 图标图形在 app.wxss 的 .ico-* 里，这里只管尺寸。
+   36rpx 是描边在 80rpx 圆里的最佳观感：再大顶到圆边，再小就空。 */
+.share-ico {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+.share-btn:active {
+  transform: scale(0.94);
+}
+
 .fav-btn {
   position: absolute;
   top: 28rpx;
@@ -48,16 +82,19 @@
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(10rpx);
   box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.12);
-  color: var(--text-3);
-  font-size: 40rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  line-height: 1;
+  transition: transform 0.15s ease;
 }
 
-.fav-on {
-  color: var(--brand);
+.fav-btn:active {
+  transform: scale(0.94);
+}
+
+.fav-ico {
+  width: 38rpx;
+  height: 38rpx;
 }
 
 /* ---------- 标题区 ---------- */

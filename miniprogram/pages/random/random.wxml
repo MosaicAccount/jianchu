@@ -100,7 +100,11 @@
               class="act-fav {{dish.fav ? 'act-fav-on' : ''}}"
               data-id="{{dish.id}}"
               catchtap="onToggleFav"
-            >{{dish.fav ? '♥' : '♡'}}</view>
+              aria-role="button"
+              aria-label="{{dish.fav ? '取消收藏' : '收藏'}}"
+            >
+              <view class="ico-heart act-fav-ico {{dish.fav ? 'ico-heart-on' : ''}}"></view>
+            </view>
             <view
               class="act-lock {{dish.pinned ? 'act-lock-on' : ''}}"
               data-day="{{dayItem.day}}"

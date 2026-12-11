@@ -54,3 +54,10 @@
   width: 300rpx;
 }
 
+/* 空态那颗心：容器 .empty-emoji 原本靠 font-size 撑高度，换成背景图后自己给尺寸 */
+.empty-heart {
+  width: 88rpx;
+  height: 88rpx;
+  margin: 0 auto;
+}
+

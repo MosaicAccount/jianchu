@@ -22,7 +22,8 @@
     </block>
 
     <view wx:else class="empty">
-      <view class="empty-emoji">♡</view>
+      <!-- 和详情页收藏按钮用同一颗心（app.wxss 的 .ico-heart），空态和按钮不出现两种画法 -->
+      <view class="empty-emoji"><view class="ico-heart empty-heart"></view></view>
       <view class="empty-title">还没有收藏菜谱</view>
       <view class="empty-desc">在菜谱详情页点右上角的心形，\n把想做的菜存起来</view>
       <view class="btn btn-ghost empty-btn" bindtap="onGoHome">去逛逛菜谱</view>

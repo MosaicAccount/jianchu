@@ -20,9 +20,20 @@
     </view>
     <view class="cover-mask"></view>
 
-    <!-- 收藏按钮 -->
-    <view class="fav-btn {{isFav ? 'fav-on' : ''}}" bindtap="onToggleFav">
-      {{isFav ? '♥' : '♡'}}
+    <!-- 分享给好友：open-type=share 由微信拉起会话列表，页面不写 tap 逻辑。
+         图标是 app.wxss 里的 .ico-share，和右侧心形同一描边语言 -->
+    <button class="share-btn" open-type="share" aria-label="分享给好友">
+      <view class="ico-share share-ico"></view>
+    </button>
+
+    <!-- 收藏按钮：空心 / 实心是同一颗心，只换颜色（见 app.wxss 图标段） -->
+    <view
+      class="fav-btn"
+      bindtap="onToggleFav"
+      aria-role="button"
+      aria-label="{{isFav ? '取消收藏' : '收藏'}}"
+    >
+      <view class="ico-heart fav-ico {{isFav ? 'ico-heart-on' : ''}}"></view>
     </view>
   </view>
 

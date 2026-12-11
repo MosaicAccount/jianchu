@@ -208,17 +208,20 @@
   height: 56rpx;
   border-radius: 50%;
   background: var(--bg-sunken);
-  color: var(--text-3);
-  font-size: 28rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  line-height: 1;
+}
+
+/* 图形来自 app.wxss 的 .ico-heart，这里只给尺寸。
+   心形比圆形控件小一圈，留出呼吸感 */
+.act-fav-ico {
+  width: 30rpx;
+  height: 30rpx;
 }
 
 .act-fav-on {
   background: var(--brand-soft);
-  color: var(--brand);
 }
 
 .act-lock {

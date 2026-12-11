@@ -371,3 +371,39 @@ view, text, scroll-view, image, button, input {
 button::after {
   border: none;
 }
+
+/* ---------- 线性图标（分享 / 收藏） ---------- */
+
+/*
+ * 收藏心形不再用 ♥ ♡ 字符。字符心形来自字体，实心和空心是两套字形：
+ * 一个偏宽偏重、一个偏窄偏细，重心和转角都对不上；部分机型还会把 ♥
+ * 落到彩色 emoji 字体上，同一颗心在不同手机里长得完全不同。
+ * 这里两个状态共用同一条 SVG 路径，只切换 fill / stroke，轮廓天然一致。
+ *
+ * 图标颜色写死在 data URI 里，是因为背景图拿不到 CSS 变量：
+ * #6B6157 对齐 --text-2（未选中 / 分享）、#E8622C 对齐 --brand（已收藏）。
+ * 换主题色时这两个值要跟着改。
+ *
+ * 尺寸不在这里定，由各处的容器类给宽高（如 .fav-ico），同一套图形可以
+ * 在 28rpx 的操作位和 38rpx 的详情页按钮上复用。
+ *
+ * 改形：按 24×24 画布、stroke 1.7、圆头圆角的线性图标重画，再 base64 换掉对应那条。
+ */
+.ico-heart,
+.ico-share {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+.ico-heart {
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM2QjYxNTciIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xOSAxNGMxLjQ5LTEuNDYgMy0zLjIxIDMtNS41QTUuNSA1LjUgMCAwIDAgMTYuNSAzYy0xLjc2IDAtMyAuNS00LjUgMi0xLjUtMS41LTIuNzQtMi00LjUtMkE1LjUgNS41IDAgMCAwIDIgOC41YzAgMi4zIDEuNSA0LjA1IDMgNS41bDcgN1oiLz48L3N2Zz4=");
+}
+
+.ico-heart-on {
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSIjRTg2MjJDIiBzdHJva2U9IiNFODYyMkMiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xOSAxNGMxLjQ5LTEuNDYgMy0zLjIxIDMtNS41QTUuNSA1LjUgMCAwIDAgMTYuNSAzYy0xLjc2IDAtMyAuNS00LjUgMi0xLjUtMS41LTIuNzQtMi00LjUtMkE1LjUgNS41IDAgMCAwIDIgOC41YzAgMi4zIDEuNSA0LjA1IDMgNS41bDcgN1oiLz48L3N2Zz4=");
+}
+
+.ico-share {
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM2QjYxNTciIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMSAxNXY0YTIgMiAwIDAgMS0yIDJINWEyIDIgMCAwIDEtMi0ydi00Ii8+PHBhdGggZD0iTTE3IDggMTIgMyA3IDgiLz48cGF0aCBkPSJNMTIgM3YxMiIvPjwvc3ZnPg==");
+}
