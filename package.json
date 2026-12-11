@@ -7,7 +7,8 @@
     "build": "node tools/build-data.js",
     "validate": "node tools/validate.js",
     "check": "node tools/validate.js && node tools/check-first-paint.js",
-    "check:paint": "node tools/check-first-paint.js"
+    "check:paint": "node tools/check-first-paint.js",
+    "publish": "node tools/publish.js"
   },
   "keywords": ["miniprogram", "wechat", "recipe", "cook"],
   "license": "MIT"
