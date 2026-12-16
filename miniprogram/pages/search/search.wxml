@@ -132,6 +132,20 @@
             </view>
 
             <view wx:if="{{item.catName}}" class="rr-cat">{{item.catName}}</view>
+
+            <!-- 菜名里没有关键词时才解释命中原因，避免每条结果都挂一条冗余提示 -->
+            <view wx:if="{{item.reason}}" class="match-reason">
+              <text class="match-reason-label">{{item.reason.kind === 'ing' ? '配料含' : '简介提到'}}</text>
+              <block wx:if="{{item.reason.kind === 'ing'}}">
+                <text
+                  wx:for="{{item.reason.tags}}"
+                  wx:for-item="tag"
+                  wx:key="*this"
+                  class="match-reason-tag"
+                >{{tag}}</text>
+              </block>
+              <text wx:else class="match-reason-tag">{{submitted}}</text>
+            </view>
           </view>
         </view>
 

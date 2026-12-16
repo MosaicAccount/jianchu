@@ -280,6 +280,29 @@
   color: var(--brand-deep);
 }
 
+/* 命中原因：只出现在菜名本身看不出关键词的结果上 */
+.match-reason {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-top: 4rpx;
+}
+
+.match-reason-label {
+  font-size: 21rpx;
+  color: var(--text-3);
+}
+
+.match-reason-tag {
+  font-size: 21rpx;
+  color: var(--brand-deep);
+  background: var(--brand-soft);
+  padding: 0 12rpx;
+  border-radius: 999rpx;
+  line-height: 1.7;
+}
+
 .more {
   text-align: center;
   font-size: 23rpx;

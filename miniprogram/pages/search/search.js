@@ -40,7 +40,7 @@ const QUICK_INTENTS = [
  * 结果行直接内联 rr-* 结构，不再走 recipe-card 自定义组件：
  * 自定义组件在列表数据替换时会先卸载再挂载，预览里会出现一帧「卡片全空」。
  */
-function decorateRecipe(r, catMap, terms) {
+function decorateRecipe(r, catMap, terms, reason) {
   const cat = catMap[r.c] || {}
   const segs = terms && terms.length ? highlight(r.n, terms) : [{ t: r.n, hit: false }]
   return {
@@ -51,6 +51,8 @@ function decorateRecipe(r, catMap, terms) {
     timeText: duration(r.t),
     levelText: levelText(r.d),
     nameSegs: segs.map((seg, i) => ({ ...seg, key: i })),
+    // 菜名本身看不出命中原因时（配料命中 / 简介提到），给用户一句解释
+    reason: reason || null,
   }
 }
 
@@ -154,6 +156,8 @@ Page({
 
   // 当前筛选后的完整结果（不放进 data，避免 setData 传输大数组）
   _filtered: [],
+  // 命中原因：{ 菜谱id: { kind: 'ing' | 'summary', tags } }
+  _reasons: {},
   _page: 0,
   _timer: null,
 
@@ -288,6 +292,7 @@ Page({
     if (!kw && !dirty) {
       // 没有任何条件：回到搜索前页，不再铺全量列表
       this._filtered = []
+      this._reasons = {}
       this._page = 0
       return {
         list: [],
@@ -301,6 +306,7 @@ Page({
     }
 
     const scored = []
+    const reasons = {}
 
     for (const r of all) {
       // 结构化筛选
@@ -314,32 +320,44 @@ Page({
       }
 
       const name = (r.n || '').toLowerCase()
-      let score = 0
+      let nameScore = 0
       for (const term of terms) {
-        if (name === term) score = Math.max(score, 1000)
-        else if (name.startsWith(term)) score = Math.max(score, 800)
-        else if (name.includes(term)) score = Math.max(score, 600)
+        if (name === term) nameScore = Math.max(nameScore, 1000)
+        else if (name.startsWith(term)) nameScore = Math.max(nameScore, 800)
+        else if (name.includes(term)) nameScore = Math.max(nameScore, 600)
       }
+      let score = nameScore
+      let reason = null
 
       // 食材命中：同义词展开后匹配，命中越多权重越高，但仍低于菜名命中
       const hits = []
       const ingAll = (r.ing || []).concat(r.opt || [])
       for (const ing of ingAll) {
         const s = String(ing).toLowerCase()
-        if (terms.some((t) => s.includes(t))) hits.push(ing)
+        if (terms.some((t) => s.includes(t)) && hits.indexOf(ing) < 0) hits.push(ing)
       }
-      // 命中食材的菜排在菜名命中之后，但不再在结果卡片下方单独展示命中提示
       if (hits.length) {
         score = Math.max(score, 300 + Math.min(hits.length, 5) * 20)
+        // 菜名里看不到关键词（例如搜「西兰花」搜出「照烧鸡腿饭」）时，
+        // 必须告诉用户是哪样配料命中；菜名本身已高亮的结果不重复提示
+        if (!nameScore) {
+          reason = { kind: 'ing', tags: hits.slice(0, 3) }
+        }
       }
 
-      // 简介兜底匹配（权重最低）
+      // 简介兜底匹配（权重最低），同样说明为什么会出现
       if (!score && r.s) {
         const s = r.s.toLowerCase()
-        if (terms.some((t) => s.includes(t))) score = 100
+        if (terms.some((t) => s.includes(t))) {
+          score = 100
+          reason = { kind: 'summary', tags: [] }
+        }
       }
 
-      if (score > 0) scored.push({ r, score })
+      if (score > 0) {
+        scored.push({ r, score })
+        if (reason) reasons[r.id] = reason
+      }
     }
 
     // 有关键词时按相关度排；纯筛选（快捷入口）保持数据源顺序，结果更稳定
@@ -351,8 +369,11 @@ Page({
     }
 
     this._filtered = scored.map((x) => x.r)
+    this._reasons = reasons
     const catMap = this.data.catMap
-    const first = this._filtered.slice(0, PAGE_SIZE).map((r) => decorateRecipe(r, catMap, terms))
+    const first = this._filtered
+      .slice(0, PAGE_SIZE)
+      .map((r) => decorateRecipe(r, catMap, terms, reasons[r.id]))
     this._page = 1
     return {
       list: first,
@@ -384,7 +405,10 @@ Page({
       return
     }
     const catMap = this.data.catMap
-    const list = this.data.list.concat(slice.map((r) => decorateRecipe(r, catMap, this.data.searchTerms)))
+    const reasons = this._reasons || {}
+    const list = this.data.list.concat(
+      slice.map((r) => decorateRecipe(r, catMap, this.data.searchTerms, reasons[r.id]))
+    )
     this._page += 1
     this.setData({ list, hasMore: this._filtered.length > list.length })
   },

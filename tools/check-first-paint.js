@@ -170,6 +170,11 @@ for (const p of TAB_PAGES) {
     inst.data.recentSearches[0] === '鸡蛋' && storage['jianchu:searches'][0] === '鸡蛋')
   check('search: 结果带高亮词', inst.data.searchTerms.indexOf('鸡蛋') > -1,
     inst.data.searchTerms.join(','))
+  check('search: 菜名已命中的结果不重复提示原因',
+    inst.data.list.filter((r) => r.n.indexOf('鸡蛋') > -1).every((r) => !r.reason))
+  check('search: 仅配料命中的结果带配料原因',
+    inst.data.list.some((r) => r.n.indexOf('鸡蛋') < 0 && r.reason && r.reason.kind === 'ing' &&
+      r.reason.tags.some((x) => x.indexOf('鸡蛋') > -1)))
 
   // 同义词：搜「番茄」要能搜到写成「西红柿」的菜谱
   cfg.onConfirm.call(inst, { detail: { value: '番茄' } })
@@ -186,6 +191,18 @@ for (const p of TAB_PAGES) {
     inst.data.filtering === false && inst.data.list.length === 0)
   check('search: 清空关键词保留历史', inst.data.recentSearches[0] === '番茄',
     inst.data.recentSearches.join('/'))
+
+  // 回归：搜「西兰花」时，菜名里没有西兰花的「照烧鸡腿饭」必须说明是配料命中
+  cfg.onConfirm.call(inst, { detail: { value: '西兰花' } })
+  {
+    const broccoli = inst.data.list.find((r) => r.n === '照烧鸡腿饭')
+    check('search: 照烧鸡腿饭带配料命中原因',
+      !!broccoli && !!broccoli.reason && broccoli.reason.kind === 'ing' &&
+      broccoli.reason.tags.indexOf('西兰花') > -1,
+      broccoli ? JSON.stringify(broccoli.reason) : '未找到')
+    check('search: 菜名含西兰花的蒜蓉西兰花不提示原因',
+      inst.data.list.filter((r) => r.n.indexOf('西兰花') > -1).every((r) => !r.reason))
+  }
 
   // 其他入口改了历史，onShow 应该同步
   storage['jianchu:searches'] = ['土豆']
