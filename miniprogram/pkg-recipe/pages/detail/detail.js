@@ -7,6 +7,7 @@
 
 const app = getApp()
 const { duration, levelText } = require('../../../utils/util')
+const menusStore = require('../../../utils/menus')
 
 Page({
   data: {
@@ -19,6 +20,12 @@ Page({
     timeText: '',
     levelText: '',
     isFav: false,
+    // 加入食单弹层
+    menuSheetOpen: false,
+    menuChoices: [],
+    // 弹层里新建食单的命名弹窗
+    nameDialogOpen: false,
+    nameDialogValue: '',
     // 步骤勾选状态
     checked: {},
     checkedCount: 0,
@@ -87,6 +94,76 @@ Page({
     const nowFav = app.toggleFavorite(r.id)
     this.setData({ isFav: nowFav })
     wx.showToast({ title: nowFav ? '已收藏' : '已取消收藏', icon: 'none' })
+  },
+
+  // ---------- 加入食单 ----------
+
+  loadMenuChoices() {
+    const id = this.data.recipe && this.data.recipe.id
+    if (!id) return []
+    const choices = menusStore.loadMenus().map((m) => ({
+      id: m.id,
+      name: m.name,
+      count: menusStore.countDishes(m),
+      has: menusStore.menuHasRecipe(m, id),
+    }))
+    this.setData({ menuChoices: choices })
+    return choices
+  },
+
+  onOpenMenuSheet() {
+    if (!this.data.recipe) return
+    this.loadMenuChoices()
+    this.setData({ menuSheetOpen: true })
+  },
+
+  onCloseMenuSheet() {
+    this.setData({ menuSheetOpen: false })
+  },
+
+  /** 弹层内滚动不该带动页面，catchtouchmove 需要一个空处理函数 */
+  noop() {},
+
+  onToggleMenu(e) {
+    const menuId = e.currentTarget.dataset.id
+    const recipe = this.data.recipe
+    if (!menuId || !recipe) return
+    const choice = this.data.menuChoices.find((m) => m.id === menuId)
+    const r = menusStore.toggleRecipeInMenu(menuId, recipe.id)
+    if (!r.ok) {
+      wx.showToast({ title: '操作失败，请重试', icon: 'none' })
+      return
+    }
+    this.loadMenuChoices()
+    const name = choice ? choice.name : ''
+    wx.showToast({
+      title: r.added ? `已加入「${name}」` : `已从「${name}」移除`,
+      icon: 'none',
+    })
+  },
+
+  onNewMenu() {
+    if (!this.data.recipe) return
+    this.setData({ nameDialogOpen: true, nameDialogValue: '' })
+  },
+
+  onNewMenuCancel() {
+    this.setData({ nameDialogOpen: false })
+  },
+
+  onNewMenuConfirm(e) {
+    const recipe = this.data.recipe
+    const name = ((e.detail && e.detail.value) || '').trim()
+    if (!recipe || !name) return
+    const menu = menusStore.createMenu(name)
+    this.setData({ nameDialogOpen: false })
+    if (!menu) {
+      wx.showToast({ title: '创建失败，请重试', icon: 'none' })
+      return
+    }
+    menusStore.addRecipeToMenu(menu.id, recipe.id)
+    this.loadMenuChoices()
+    wx.showToast({ title: `已加入「${menu.name}」`, icon: 'none' })
   },
 
   // ---------- 步骤勾选 ----------

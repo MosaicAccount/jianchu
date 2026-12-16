@@ -61,7 +61,7 @@
     <view wx:else class="empty">
       <view class="empty-emoji">🍳</view>
       <view class="empty-title">没有符合条件的菜谱</view>
-      <view class="empty-desc">试试放宽难度或耗时条件</view>
+      <view class="empty-desc">放宽难度或耗时条件</view>
       <view class="btn btn-ghost empty-btn" bindtap="onResetFilter">重置筛选</view>
     </view>
   </view>

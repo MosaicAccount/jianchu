@@ -1,0 +1,90 @@
+.nd-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 56rpx;
+  background: rgba(43, 38, 34, 0.42);
+}
+
+.nd-dialog {
+  width: 100%;
+  padding: 40rpx 36rpx 32rpx;
+  background: var(--card);
+  border-radius: 32rpx;
+  box-shadow: 0 20rpx 60rpx rgba(43, 38, 34, 0.18);
+}
+
+.nd-title {
+  text-align: center;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.nd-desc {
+  margin-top: 12rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--text-3);
+  line-height: 1.6;
+}
+
+.nd-field {
+  display: flex;
+  align-items: center;
+  height: 88rpx;
+  margin-top: 28rpx;
+  padding: 0 24rpx;
+  background: var(--bg-sunken);
+  border-radius: 20rpx;
+}
+
+.nd-input {
+  flex: 1;
+  height: 88rpx;
+  font-size: 28rpx;
+  color: var(--text);
+}
+
+.nd-ph {
+  color: var(--text-3);
+  font-size: 27rpx;
+}
+
+.nd-actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 28rpx;
+}
+
+.nd-btn {
+  flex: 1;
+  height: 80rpx;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nd-cancel {
+  background: var(--bg-sunken);
+  color: var(--text-2);
+}
+
+.nd-confirm {
+  background: var(--brand);
+  color: #fff;
+}
+
+.nd-confirm-off {
+  opacity: 0.45;
+}

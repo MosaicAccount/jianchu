@@ -61,6 +61,8 @@
         <view class="stat-label">步骤</view>
       </view>
     </view>
+
+    <view class="menu-entry" bindtap="onOpenMenuSheet">＋ 加入食单</view>
   </view>
 
   <view class="wrap">
@@ -179,4 +181,46 @@
 
     <view class="bottom-space"></view>
   </view>
+
+  <!-- 加入食单弹层：列出所有食单，点一下加入，再点一下移出 -->
+  <view class="sheet-mask {{menuSheetOpen ? 'sheet-mask-on' : ''}}" bindtap="onCloseMenuSheet"></view>
+  <view class="sheet {{menuSheetOpen ? 'sheet-on' : ''}}">
+    <view class="sheet-head" catchtouchmove="noop">
+      <view class="sheet-title">加入食单</view>
+    </view>
+
+    <scroll-view class="sheet-body" scroll-y>
+      <block wx:if="{{menuChoices.length}}">
+        <view
+          wx:for="{{menuChoices}}"
+          wx:key="id"
+          class="menu-choice {{item.has ? 'menu-choice-on' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onToggleMenu"
+        >
+          <view class="menu-choice-check">{{item.has ? '✓' : ''}}</view>
+          <view class="menu-choice-body">
+            <view class="menu-choice-name">{{item.name}}</view>
+            <view class="menu-choice-count">{{item.count}} 道菜</view>
+          </view>
+        </view>
+      </block>
+      <view wx:else class="sheet-empty">还没有食单</view>
+    </scroll-view>
+
+    <view class="sheet-foot" catchtouchmove="noop">
+      <view class="btn btn-primary sheet-new" bindtap="onNewMenu">+ 新建食单并加入</view>
+    </view>
+  </view>
+
+  <name-dialog
+    visible="{{nameDialogOpen}}"
+    title="新建食单"
+    desc="给它起个名字，当前菜谱会自动加进去"
+    placeholder="如「周末晚餐」"
+    confirm-text="创建并加入"
+    value="{{nameDialogValue}}"
+    bind:confirm="onNewMenuConfirm"
+    bind:cancel="onNewMenuCancel"
+  />
 </view>

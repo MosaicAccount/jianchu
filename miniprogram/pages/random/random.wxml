@@ -31,14 +31,20 @@
   <view class="stage">
     <view wx:if="{{poolSize}}" class="stage-head">
       <view class="stage-title">{{days > 1 ? days + ' 天菜单' : '今日菜单'}}</view>
-      <view class="stage-count">共 {{totalDishes}} 道</view>
+      <view class="stage-tools">
+        <view class="stage-count">共 {{totalDishes}} 道</view>
+        <view
+          class="stage-save {{rolling || !totalDishes ? 'stage-save-off' : ''}}"
+          bindtap="onSaveMenu"
+        >保存为食单</view>
+      </view>
     </view>
 
     <!-- 空池 -->
     <view wx:if="{{!poolSize}}" class="empty">
       <view class="empty-emoji">🍽</view>
       <view class="empty-title">这个条件下没有菜谱</view>
-      <view class="empty-desc">放宽筛选条件再试试</view>
+      <view class="empty-desc">放宽筛选条件</view>
       <view class="btn btn-ghost empty-btn" bindtap="onResetFilter">重置筛选</view>
     </view>
 
@@ -190,4 +196,15 @@
       <view class="btn btn-primary sheet-done" bindtap="onCloseFilter">完成</view>
     </view>
   </view>
+
+  <name-dialog
+    visible="{{nameDialogOpen}}"
+    title="保存为食单"
+    desc="{{days > 1 ? '按天保存当前菜单，方便之后照着做' : '保存当前菜单，方便之后照着做'}}"
+    placeholder="给食单起个名字"
+    confirm-text="保存"
+    value="{{nameDialogValue}}"
+    bind:confirm="onSaveMenuConfirm"
+    bind:cancel="onSaveMenuCancel"
+  />
 </view>

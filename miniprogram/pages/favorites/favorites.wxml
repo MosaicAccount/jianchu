@@ -1,10 +1,25 @@
 <view class="page">
   <view class="head">
-    <view class="head-title">我的收藏</view>
-    <view class="head-sub">{{list.length}} 道菜谱</view>
+    <view class="head-title">{{activePane === 'fav' ? '我的收藏' : '我的食单'}}</view>
+    <view class="head-sub">{{activePane === 'fav' ? list.length + ' 道菜谱' : menus.length + ' 份食单'}}</view>
   </view>
 
-  <view class="wrap list">
+  <!-- 收藏 / 食单切换：不新增底部 tab，把两份个人数据收在同一页 -->
+  <view class="pane-switch">
+    <view
+      class="pane-item {{activePane === 'fav' ? 'pane-item-on' : ''}}"
+      data-pane="fav"
+      bindtap="onSwitchPane"
+    >收藏</view>
+    <view
+      class="pane-item {{activePane === 'menu' ? 'pane-item-on' : ''}}"
+      data-pane="menu"
+      bindtap="onSwitchPane"
+    >食单</view>
+  </view>
+
+  <!-- 收藏 -->
+  <view wx:if="{{activePane === 'fav'}}" class="wrap list">
     <!-- 失效收藏提示：上游改名或下架后 id 对不上，不静默丢弃 -->
     <view wx:if="{{missingCount}}" class="missing">
       <view class="missing-text">有 {{missingCount}} 道收藏的菜谱已下架或改名</view>
@@ -25,8 +40,52 @@
       <!-- 和详情页收藏按钮用同一颗心（app.wxss 的 .ico-heart），空态和按钮不出现两种画法 -->
       <view class="empty-emoji"><view class="ico-heart empty-heart"></view></view>
       <view class="empty-title">还没有收藏菜谱</view>
-      <view class="empty-desc">在菜谱详情页点右上角的心形，\n把想做的菜存起来</view>
-      <view class="btn btn-ghost empty-btn" bindtap="onGoHome">去逛逛菜谱</view>
+      <view class="empty-desc">收藏的菜会出现在这里</view>
+      <view class="btn btn-ghost empty-btn" bindtap="onGoHome">浏览菜谱</view>
     </view>
   </view>
+
+  <!-- 食单 -->
+  <view wx:else class="wrap list">
+    <block wx:if="{{menus.length}}">
+      <view class="menu-bar">
+        <view class="menu-total">共 {{menus.length}} 份食单</view>
+        <view class="menu-new" bindtap="onCreateMenu">+ 新建食单</view>
+      </view>
+
+      <view
+        wx:for="{{menus}}"
+        wx:key="id"
+        class="menu-card"
+        data-id="{{item.id}}"
+        bindtap="onOpenMenu"
+      >
+        <view class="menu-card-head">
+          <view class="menu-name">{{item.name}}</view>
+          <view class="menu-arrow">›</view>
+        </view>
+        <view class="menu-meta">{{item.count}} 道菜<text wx:if="{{item.groupCount > 1}}"> · {{item.groupCount}} 组</text></view>
+        <view wx:if="{{item.preview}}" class="menu-preview">{{item.preview}}{{item.count > 3 ? ' …' : ''}}</view>
+        <view wx:else class="menu-preview menu-preview-empty">还没有添加菜谱</view>
+      </view>
+    </block>
+
+    <view wx:else class="empty">
+      <view class="empty-emoji">🍱</view>
+      <view class="empty-title">还没有食单</view>
+      <view class="empty-desc">在随机页把满意的一餐保存为食单，或新建一份，自由挑选菜谱组合</view>
+      <view class="btn btn-ghost empty-btn" bindtap="onCreateMenu">新建食单</view>
+    </view>
+  </view>
+
+  <name-dialog
+    visible="{{nameDialogOpen}}"
+    title="新建食单"
+    desc="给这份食单起个名字，之后可以随时改"
+    placeholder="如「周末晚餐」"
+    confirm-text="创建"
+    value="{{nameDialogValue}}"
+    bind:confirm="onCreateMenuConfirm"
+    bind:cancel="onCreateMenuCancel"
+  />
 </view>

@@ -1,5 +1,7 @@
 {
   "navigationBarTitleText": "今天吃什么",
   "backgroundColorContent": "#FFF3E8",
-  "usingComponents": {}
+  "usingComponents": {
+    "name-dialog": "/components/name-dialog/index"
+  }
 }

@@ -84,7 +84,7 @@
     <view wx:else class="empty">
       <view class="empty-emoji">🥣</view>
       <view class="empty-title">没有找到相关菜谱</view>
-      <view class="empty-desc">换个关键词试试，或放宽筛选条件</view>
+      <view class="empty-desc">换个关键词，或放宽筛选条件</view>
       <view class="btn btn-ghost empty-btn" bindtap="onResetAll">清空条件</view>
     </view>
   </view>

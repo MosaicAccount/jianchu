@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "菜谱详情",
-  "usingComponents": {}
+  "usingComponents": {
+    "name-dialog": "/components/name-dialog/index"
+  }
 }

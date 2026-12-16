@@ -1,0 +1,28 @@
+<view wx:if="{{visible}}" class="nd-mask" bindtap="onMask" catchtouchmove="noop">
+  <view class="nd-dialog" catchtap="noop" catchtouchmove="noop">
+    <view class="nd-title">{{title}}</view>
+    <view wx:if="{{desc}}" class="nd-desc">{{desc}}</view>
+
+    <view class="nd-field">
+      <input
+        class="nd-input"
+        value="{{draft}}"
+        placeholder="{{placeholder}}"
+        placeholder-class="nd-ph"
+        maxlength="{{maxLength}}"
+        focus="{{visible}}"
+        confirm-type="done"
+        bindinput="onInput"
+        bindconfirm="onConfirm"
+      />
+    </view>
+
+    <view class="nd-actions">
+      <view class="nd-btn nd-cancel" bindtap="onCancel">取消</view>
+      <view
+        class="nd-btn nd-confirm {{canSubmit ? '' : 'nd-confirm-off'}}"
+        bindtap="onConfirm"
+      >{{confirmText}}</view>
+    </view>
+  </view>
+</view>

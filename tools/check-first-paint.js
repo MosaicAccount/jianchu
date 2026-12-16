@@ -24,6 +24,11 @@ const MP = path.join(ROOT, 'miniprogram')
 // ---------- 最小运行时模拟 ----------
 
 const storage = {}
+// showModal 支持排队预设返回值，测试里用来模拟用户确认/取消和输入名称
+const modalQueue = []
+function queueModal(result) {
+  modalQueue.push(result)
+}
 global.wx = {
   getStorageSync: (k) => storage[k],
   setStorageSync: (k, v) => { storage[k] = v },
@@ -31,7 +36,12 @@ global.wx = {
   showToast: () => {},
   vibrateShort: () => {},
   navigateTo: () => {},
+  navigateBack: () => {},
   switchTab: () => {},
+  showModal: (opts) => {
+    const result = modalQueue.shift() || { confirm: false }
+    if (opts.success) opts.success(result)
+  },
 }
 
 let appInstance = null
@@ -265,6 +275,182 @@ for (const p of TAB_PAGES) {
   cfg.onLoad.call(b)
   check('random: 实例间 _plan 不共享引用', a._plan !== b._plan)
   check('random: 实例间菜品对象不共享', a._plan[0].dishes[0] !== b._plan[0].dishes[0])
+}
+
+// ---------- 6. 食单数据层 ----------
+
+{
+  delete storage['jianchu:menus']
+  const menusStore = require(path.join(MP, 'utils/menus.js'))
+  const recipes = appInstance.globalData.recipes
+
+  const m1 = menusStore.createMenu('周末晚餐', [
+    { title: '第 1 天', ids: [recipes[0].id, recipes[1].id] },
+    { title: '第 2 天', ids: [recipes[2].id] },
+  ])
+  check('menus: 创建并写入存储', !!m1 && menusStore.loadMenus().length === 1)
+  check('menus: 保留随机保存的分组', m1.groups.length === 2 && m1.groups[0].title === '第 1 天')
+
+  const add = menusStore.addRecipeToMenu(m1.id, recipes[3].id)
+  check('menus: 向按天食单补菜新增自由添加组',
+    add.ok && add.menu.groups.length === 3 &&
+    add.menu.groups[2].title === '自由添加' && add.menu.groups[2].ids.length === 1)
+
+  const dup = menusStore.addRecipeToMenu(m1.id, recipes[3].id)
+  check('menus: 重复加入被拒绝', !dup.ok && dup.reason === 'duplicate')
+  check('menus: 菜品计数正确', menusStore.countDishes(menusStore.getMenu(m1.id)) === 4)
+
+  const t1 = menusStore.toggleRecipeInMenu(m1.id, recipes[0].id)
+  check('menus: 切换移出菜谱',
+    t1.ok && t1.added === false && !menusStore.menuHasRecipe(menusStore.getMenu(m1.id), recipes[0].id))
+  const t2 = menusStore.toggleRecipeInMenu(m1.id, recipes[0].id)
+  check('menus: 切换重新加入', t2.ok && t2.added === true)
+
+  const removed = menusStore.removeRecipeAt(m1.id, 0, 0)
+  check('menus: 按位置移除一道菜',
+    removed.ok && menusStore.getMenu(m1.id).groups[0].ids.length === 1)
+  check('menus: 重命名生效',
+    menusStore.renameMenu(m1.id, '本周晚餐') && menusStore.getMenu(m1.id).name === '本周晚餐')
+  check('menus: 删除食单', menusStore.deleteMenu(m1.id) && menusStore.loadMenus().length === 0)
+}
+
+// ---------- 7. 随机页手动保存为食单（不自动记忆） ----------
+
+let savedMenuId = ''
+{
+  delete storage['jianchu:menus']
+  delete storage['jianchu:random-plan']
+
+  const cfg = loadPage('pages/random/random.js')
+  const inst = instantiate(cfg)
+  cfg.onLoad.call(inst)
+  check('random: 不再自动保存随机计划', storage['jianchu:random-plan'] === undefined)
+
+  // 切到 3 天，跑完整滚动动画落定结果
+  const realSetInterval = global.setInterval
+  const realClearInterval = global.clearInterval
+  global.setInterval = (fn) => { for (let i = 0; i < 12; i++) fn(); return 1 }
+  global.clearInterval = () => {}
+  try {
+    inst.setData({ days: 3 })
+    cfg.roll.call(inst, 'all')
+  } finally {
+    global.setInterval = realSetInterval
+    global.clearInterval = realClearInterval
+  }
+  check('random: 3 天计划已落定', inst.data.plan.length === 3 && inst.data.rolling === false)
+
+  // 打开自定义命名弹窗，取消不产生食单
+  cfg.onSaveMenu.call(inst)
+  check('random: 保存时打开自定义命名弹窗',
+    inst.data.nameDialogOpen === true && inst.data.nameDialogValue === '3 天随机食单')
+  cfg.onSaveMenuCancel.call(inst)
+  check('random: 取消保存关闭弹窗且不产生食单',
+    inst.data.nameDialogOpen === false && storage['jianchu:menus'] === undefined)
+
+  cfg.onSaveMenu.call(inst)
+  cfg.onSaveMenuConfirm.call(inst, { detail: { value: '三天晚餐' } })
+  check('random: 确认保存后关闭弹窗', inst.data.nameDialogOpen === false)
+  const menusStore = require(path.join(MP, 'utils/menus.js'))
+  const saved = menusStore.loadMenus()
+  check('random: 手动保存生成一份食单',
+    saved.length === 1 && saved[0].name === '三天晚餐' && saved[0].groups.length === 3)
+  check('random: 保存时保留每天分组',
+    saved[0] && saved[0].groups[0].title === '第 1 天' && saved[0].groups[2].title === '第 3 天')
+  check('random: 保存内容与当前随机菜单一致',
+    JSON.stringify(saved[0].groups.map((g) => g.ids)) ===
+    JSON.stringify(inst.data.plan.map((t) => t.dishes.map((d) => d.id))))
+  check('random: 保存后仍不写自动存档', storage['jianchu:random-plan'] === undefined)
+  savedMenuId = saved[0].id
+}
+
+// ---------- 8. 收藏页食单分区与食单详情页 ----------
+
+{
+  const menusStore = require(path.join(MP, 'utils/menus.js'))
+  const cfg = loadPage('pages/favorites/favorites.js')
+  check('favorites: 食单列表首屏非空', cfg.data.menus.length === 1, `menus=${cfg.data.menus.length}`)
+  check('favorites: 首屏仍是收藏分区', cfg.data.activePane === 'fav')
+  check('favorites: 食单卡片摘要正确',
+    cfg.data.menus[0].name === '三天晚餐' && cfg.data.menus[0].count === 3 &&
+    cfg.data.menus[0].groupCount === 3)
+
+  const inst = instantiate(cfg)
+  cfg.onLoad.call(inst)
+  const c = countSetData(inst)
+  cfg.onShow.call(inst)
+  check('favorites: 食单无变化时 onShow 不 setData', c.n === 0, `setData x${c.n}`)
+
+  cfg.onSwitchPane.call(inst, { currentTarget: { dataset: { pane: 'menu' } } })
+  check('favorites: 可切到食单分区', inst.data.activePane === 'menu')
+
+  cfg.onCreateMenu.call(inst)
+  check('favorites: 新建食单打开自定义弹窗', inst.data.nameDialogOpen === true)
+  cfg.onCreateMenuConfirm.call(inst, { detail: { value: '周末聚餐' } })
+  check('favorites: 新建食单写入存储', menusStore.loadMenus().length === 2)
+  check('favorites: 新建后关闭弹窗并刷新列表',
+    inst.data.nameDialogOpen === false && inst.data.menus.length === 2)
+
+  // 食单详情页读取与移除
+  const menuCfg = loadPage('pages/menu/menu.js')
+  const menuInst = instantiate(menuCfg)
+  menuCfg.onLoad.call(menuInst, { id: encodeURIComponent(savedMenuId) })
+  check('menu: 详情页分组与总数正确',
+    menuInst.data.menuName === '三天晚餐' && menuInst.data.groups.length === 3 &&
+    menuInst.data.total === 3)
+  const firstDish = menuInst.data.groups[0].dishes[0]
+  menuCfg.onRemoveDish.call(menuInst, {
+    currentTarget: { dataset: { group: menuInst.data.groups[0].gi, idx: firstDish.idx } },
+  })
+  check('menu: 详情页可逐道移除', menuInst.data.total === 2 &&
+    menusStore.countDishes(menusStore.getMenu(savedMenuId)) === 2)
+
+  // 添加菜谱页：加入新菜、重复加入不增加
+  const pickCfg = loadPage('pages/menu-pick/menu-pick.js')
+  const pickInst = instantiate(pickCfg)
+  pickCfg.onLoad.call(pickInst, { id: encodeURIComponent(savedMenuId) })
+  check('menu-pick: 载入目标食单与已加入集合',
+    pickInst.data.menuName === '三天晚餐' && pickInst.data.addedCount === 2)
+  const fresh = appInstance.globalData.recipes.find((x) => !pickInst.data.addedIds[x.id])
+  pickCfg.onAdd.call(pickInst, { currentTarget: { dataset: { id: fresh.id } } })
+  check('menu-pick: 点添加加入食单',
+    pickInst.data.addedIds[fresh.id] === true && pickInst.data.addedCount === 3 &&
+    menusStore.countDishes(menusStore.getMenu(savedMenuId)) === 3)
+  pickCfg.onAdd.call(pickInst, { currentTarget: { dataset: { id: fresh.id } } })
+  check('menu-pick: 重复点添加不增加', pickInst.data.addedCount === 3)
+
+  // 详情页「加入食单」弹层：切换某道菜在某份食单里的状态
+  const detailCfg = loadPage('pkg-recipe/pages/detail/detail.js')
+  const detailInst = instantiate(detailCfg)
+  const targetRecipe = appInstance.globalData.recipes.find((x) => x.id !== fresh.id && !menusStore.menuHasRecipe(menusStore.getMenu(savedMenuId), x.id))
+  detailInst.setData({ recipe: targetRecipe })
+  detailCfg.onOpenMenuSheet.call(detailInst)
+  check('detail: 打开加入食单弹层并列出食单',
+    detailInst.data.menuSheetOpen === true && detailInst.data.menuChoices.length === 2)
+  const choice = detailInst.data.menuChoices.find((m) => m.id === savedMenuId)
+  detailCfg.onToggleMenu.call(detailInst, { currentTarget: { dataset: { id: savedMenuId } } })
+  const afterChoice = detailInst.data.menuChoices.find((m) => m.id === savedMenuId)
+  check('detail: 点选切换加入状态', afterChoice.has === !choice.has)
+  detailCfg.onToggleMenu.call(detailInst, { currentTarget: { dataset: { id: savedMenuId } } })
+  const reverted = detailInst.data.menuChoices.find((m) => m.id === savedMenuId)
+  check('detail: 再点一次恢复原状态', reverted.has === choice.has)
+
+  // 详情页新建食单：自定义命名弹窗，确认后创建并自动加入当前菜
+  detailCfg.onNewMenu.call(detailInst)
+  check('detail: 新建食单打开自定义弹窗', detailInst.data.nameDialogOpen === true)
+  detailCfg.onNewMenuConfirm.call(detailInst, { detail: { value: '周末晚餐' } })
+  check('detail: 新建食单并自动加入当前菜',
+    detailInst.data.nameDialogOpen === false &&
+    detailInst.data.menuChoices.some((m) => m.name === '周末晚餐' && m.has === true) &&
+    menusStore.loadMenus().length === 3)
+
+  // 食单重命名弹窗预填当前名称
+  menuCfg.onRename.call(menuInst)
+  check('menu: 重命名打开自定义弹窗并预填名称',
+    menuInst.data.nameDialogOpen === true && menuInst.data.nameDialogValue === '三天晚餐')
+  menuCfg.onRenameConfirm.call(menuInst, { detail: { value: '本周晚餐' } })
+  check('menu: 确认重命名后关闭弹窗并更新',
+    menuInst.data.nameDialogOpen === false && menuInst.data.menuName === '本周晚餐')
 }
 
 // ---------- 输出 ----------

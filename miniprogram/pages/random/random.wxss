@@ -99,9 +99,29 @@
   letter-spacing: 1rpx;
 }
 
+.stage-tools {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
 .stage-count {
   font-size: 23rpx;
   color: var(--text-3);
+}
+
+.stage-save {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: var(--brand-deep);
+  background: var(--brand-soft);
+  padding: 6rpx 20rpx;
+  border-radius: 999rpx;
+  line-height: 1.5;
+}
+
+.stage-save-off {
+  opacity: 0.45;
 }
 
 /* 每天一张卡 */

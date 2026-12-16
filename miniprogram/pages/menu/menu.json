@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "食单",
+  "backgroundColorContent": "#FFF6EE",
+  "backgroundColor": "#FFFDF8",
+  "usingComponents": {
+    "name-dialog": "/components/name-dialog/index"
+  }
+}

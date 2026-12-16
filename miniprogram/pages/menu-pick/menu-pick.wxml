@@ -1,0 +1,86 @@
+<view wx:if="{{notFound}}" class="page">
+  <view class="empty">
+    <view class="empty-emoji">🍽</view>
+    <view class="empty-title">没有找到这份食单</view>
+    <view class="empty-desc">它可能已经被删除了</view>
+  </view>
+</view>
+
+<view wx:else class="page pick-page">
+  <view class="pick-head">
+    <view class="pick-title">添加到「{{menuName}}」</view>
+    <view class="pick-sub">自由组合菜谱 · 已加入 {{addedCount}} 道</view>
+  </view>
+
+  <view class="searchbar-wrap">
+    <view class="searchbar">
+      <text class="sb-icon">🔍</text>
+      <input
+        class="sb-input"
+        value="{{keyword}}"
+        placeholder="搜菜名或食材，如「鸡蛋」「豆腐」"
+        placeholder-class="sb-ph"
+        confirm-type="search"
+        bindinput="onInput"
+      />
+      <view wx:if="{{keyword}}" class="sb-clear" bindtap="onClear">✕</view>
+    </view>
+  </view>
+
+  <scroll-view class="chip-row cat-row" scroll-x enable-flex show-scrollbar="{{false}}">
+    <view
+      wx:for="{{categories}}"
+      wx:key="id"
+      class="cat {{activeCat === item.id ? 'cat-on' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="onSelectCat"
+    >
+      <text class="cat-emoji">{{item.emoji}}</text>
+      <text class="cat-name">{{item.name}}</text>
+    </view>
+  </scroll-view>
+
+  <view class="wrap list">
+    <block wx:if="{{list.length}}">
+      <view wx:for="{{list}}" wx:key="id" class="pick-row">
+        <view class="pick-info rr-row">
+          <view class="rr-thumb">
+            <image
+              wx:if="{{item.thumb}}"
+              class="rr-img"
+              src="{{item.thumb}}"
+              mode="aspectFill"
+              lazy-load
+            />
+            <view wx:else class="rr-fallback">
+              <text class="rr-emoji">{{item.catEmoji}}</text>
+            </view>
+          </view>
+          <view class="rr-body">
+            <view class="rr-name">{{item.n}}</view>
+            <view class="rr-meta">
+              <text class="lv lv-{{item.d}}">{{item.d}} 星 · {{item.levelText}}</text>
+              <text wx:if="{{item.timeText}}" class="rr-time">⏱ {{item.timeText}}</text>
+            </view>
+            <view class="rr-cat">{{item.catName}}</view>
+          </view>
+        </view>
+        <view
+          class="pick-btn {{addedIds[item.id] ? 'pick-btn-on' : ''}}"
+          data-id="{{item.id}}"
+          catchtap="onAdd"
+        >{{addedIds[item.id] ? '已加入' : '添加'}}</view>
+      </view>
+
+      <view wx:if="{{hasMore}}" class="more">上滑加载更多</view>
+      <view wx:else class="more">— 共 {{total}} 道 —</view>
+    </block>
+
+    <view wx:else class="empty">
+      <view class="empty-emoji">🥣</view>
+      <view class="empty-title">没有找到相关菜谱</view>
+      <view class="empty-desc">换个关键词或分类筛选</view>
+      <view class="btn btn-ghost empty-btn" bindtap="onReset">清空条件</view>
+    </view>
+  </view>
+</view>

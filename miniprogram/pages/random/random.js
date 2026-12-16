@@ -7,6 +7,7 @@
  *  - 「全部重来」清空锁定，保留每天的道数，只把菜换掉
  *  - 抽取时先快速滚动候选菜名（老虎机效果），再定格到结果
  *  - 支持按分类 / 难度 / 耗时限定随机范围，避免随机到做不了的菜
+ *  - 满意的结果点「保存为食单」，按天分组存进食单；随机页本身不自动记忆
  */
 
 const app = getApp()
@@ -14,6 +15,7 @@ const { duration, levelText, durationBucket } = require('../../utils/util')
 const {
   DIFFICULTY_FILTERS, TIME_FILTERS, DEFAULT_FILTER, isFilterDirty, describeFilter,
 } = require('../../utils/filters')
+const menusStore = require('../../utils/menus')
 
 const MIN_DAYS = 1
 const MAX_DAYS = 7
@@ -72,6 +74,34 @@ function filterPool(activeCat, difficulty, timeBucket) {
   })
 }
 
+/** 计划里所有菜摊平成一维，很多统计都要用 */
+function flatPlan(plan) {
+  const out = []
+  ;(plan || []).forEach((t) => { out.push.apply(out, t.dishes) })
+  return out
+}
+
+/** 主按钮文案：按「道」说清楚会换几道 */
+function rollLabelText(pinnedCount, total) {
+  if (total <= 1) return '换一道'
+  const left = total - pinnedCount
+  if (left <= 0) return '全部已锁定'
+  return pinnedCount ? `换掉未锁定的 ${left} 道` : '换一批'
+}
+
+function buildHintText(pool, plan) {
+  if (!pool.length) return ''
+  const all = flatPlan(plan)
+  if (pool.length < all.length) {
+    return `符合条件的菜谱只有 ${pool.length} 道，结果会重复`
+  }
+  const poolIds = {}
+  pool.forEach((r) => { poolIds[r.id] = true })
+  const outside = all.filter((d) => d.pinned && !poolIds[d.id]).length
+  if (outside) return `有 ${outside} 道锁定的菜不在当前筛选范围内`
+  return ''
+}
+
 /**
  * 首屏计划在模块加载时直接抽好，不走老虎机动画。
  *
@@ -104,16 +134,24 @@ function buildInitial() {
 
   const pool = filterPool('all', 0, 'all')
   const plan = pool.length ? buildInitialPlan(pool, MIN_DAYS, catMap) : []
-  const totalDishes = plan.reduce((n, t) => n + t.dishes.length, 0)
+  const totalDishes = flatPlan(plan).length
 
   return {
     categories: [{ id: 'all', name: '全部', emoji: '🍽' }].concat(cats),
     catMap,
+    activeCat: 'all',
+    difficulty: 0,
+    timeBucket: 'all',
+    days: MIN_DAYS,
     pool,
     plan,
     poolSize: pool.length,
     totalDishes,
-    rollLabel: totalDishes <= 1 ? '换一道' : '换一批',
+    pinnedCount: 0,
+    rollLabel: rollLabelText(0, totalDishes),
+    filterSummary: '全部菜谱',
+    filterDirty: false,
+    hint: buildHintText(pool, plan),
   }
 }
 
@@ -124,15 +162,15 @@ Page({
     categories: INITIAL.categories,
     // 显式列出而不是展开 DEFAULT_FILTER：tools/validate.js 静态解析 data 顶层键，
     // 展开写法会让它认不出这些字段，校验告警会整片失效
-    activeCat: 'all',
-    difficulty: 0,
-    timeBucket: 'all',
+    activeCat: INITIAL.activeCat,
+    difficulty: INITIAL.difficulty,
+    timeBucket: INITIAL.timeBucket,
     difficultyFilters: DIFFICULTY_FILTERS,
     timeFilters: TIME_FILTERS,
 
     // 天数选择
     dayOptions: DAY_OPTIONS,
-    days: MIN_DAYS,
+    days: INITIAL.days,
     minDishes: MIN_DISHES,
     maxDishes: MAX_DISHES,
 
@@ -141,7 +179,7 @@ Page({
     // 老虎机滚动中
     rolling: false,
     // 已锁定的菜数（按道计，不是按天）
-    pinnedCount: 0,
+    pinnedCount: INITIAL.pinnedCount,
     // 计划里的总菜数
     totalDishes: INITIAL.totalDishes,
     // 主按钮文案
@@ -151,11 +189,14 @@ Page({
     // 筛选弹层是否展开
     filterOpen: false,
     // 收起态那一行显示的筛选摘要
-    filterSummary: '全部菜谱',
+    filterSummary: INITIAL.filterSummary,
     // 是否有非默认筛选（决定摘要行是否高亮）
-    filterDirty: false,
+    filterDirty: INITIAL.filterDirty,
     // 池子不够 / 锁定项超出筛选范围时的提示
-    hint: '',
+    hint: INITIAL.hint,
+    // 保存为食单的命名弹窗
+    nameDialogOpen: false,
+    nameDialogValue: '',
   },
 
   // 实例私有状态。这里只声明类型，真正的值在 onLoad 里挂到实例上，
@@ -172,10 +213,10 @@ Page({
   onLoad() {
     // 首屏计划已作为 data 初值，这里只把状态挂到实例上并同步标题，不 setData。
     // 克隆一份：INITIAL 是模块级的，直接引用会让多个页面实例共享同一份数组。
+    this._catMap = INITIAL.catMap
     this._pool = INITIAL.pool
     this._plan = clonePlan(INITIAL.plan)
-    this._catMap = INITIAL.catMap
-    this._lastIds = this._plan.reduce((acc, t) => acc.concat(t.dishes.map((d) => d.id)), [])
+    this._lastIds = flatPlan(this._plan).map((d) => d.id)
     this.syncTitle()
   },
 
@@ -226,9 +267,7 @@ Page({
 
   /** 计划里所有菜摊平成一维，很多统计都要用 */
   flat(plan) {
-    const out = []
-    ;(plan || []).forEach((t) => { out.push.apply(out, t.dishes) })
-    return out
+    return flatPlan(plan)
   },
 
   // ---------- 抽取 ----------
@@ -378,24 +417,11 @@ Page({
 
   /** 主按钮文案：按「道」说清楚会换几道 */
   rollLabel(pinnedCount, total) {
-    if (total <= 1) return '换一道'
-    const left = total - pinnedCount
-    if (left <= 0) return '全部已锁定'
-    return pinnedCount ? `换掉未锁定的 ${left} 道` : '换一批'
+    return rollLabelText(pinnedCount, total)
   },
 
   buildHint() {
-    const pool = this._pool
-    if (!pool.length) return ''
-    const all = this.flat(this._plan)
-    if (pool.length < all.length) {
-      return `符合条件的菜谱只有 ${pool.length} 道，结果会重复`
-    }
-    const poolIds = {}
-    pool.forEach((r) => { poolIds[r.id] = true })
-    const outside = all.filter((d) => d.pinned && !poolIds[d.id]).length
-    if (outside) return `有 ${outside} 道锁定的菜不在当前筛选范围内`
-    return ''
+    return buildHintText(this._pool, this._plan)
   },
 
   syncTitle() {
@@ -482,7 +508,7 @@ Page({
     }
     const all = this.flat(this._plan)
     if (all.length && this.data.pinnedCount >= all.length) {
-      wx.showToast({ title: '全部已锁定，点「全部重来」', icon: 'none' })
+      wx.showToast({ title: '已全部锁定', icon: 'none' })
       return
     }
     wx.vibrateShort && wx.vibrateShort({ type: 'light' })
@@ -541,6 +567,40 @@ Page({
     }
     this.setData({ plan: this._plan })
     wx.showToast({ title: nowFav ? '已收藏' : '已取消收藏', icon: 'none' })
+  },
+
+  /** 打开保存食单弹窗，默认填一个可改的名字 */
+  onSaveMenu() {
+    if (this.data.rolling) return
+    const all = this.flat(this._plan)
+    if (!all.length) {
+      wx.showToast({ title: '当前没有可保存的菜单', icon: 'none' })
+      return
+    }
+    const days = this.data.days
+    const defaultName = days > 1 ? `${days} 天随机食单` : '今日随机食单'
+    this.setData({ nameDialogOpen: true, nameDialogValue: defaultName })
+  },
+
+  onSaveMenuCancel() {
+    this.setData({ nameDialogOpen: false })
+  },
+
+  onSaveMenuConfirm(e) {
+    const name = ((e.detail && e.detail.value) || '').trim()
+    if (!name) return
+    const days = this.data.days
+    const groups = this._plan.map((t) => ({
+      title: days > 1 ? `第 ${t.day} 天` : '今天',
+      ids: t.dishes.map((d) => d.id),
+    }))
+    const menu = menusStore.createMenu(name, groups)
+    this.setData({ nameDialogOpen: false })
+    if (!menu) {
+      wx.showToast({ title: '保存失败，请重试', icon: 'none' })
+      return
+    }
+    wx.showToast({ title: '已保存到食单', icon: 'none' })
   },
 
   onOpenDetail(e) {

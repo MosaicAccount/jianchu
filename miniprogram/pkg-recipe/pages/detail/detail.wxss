@@ -424,3 +424,154 @@
 .bottom-space {
   height: calc(60rpx + env(safe-area-inset-bottom));
 }
+
+/* ---------- 加入食单入口与弹层 ---------- */
+
+.menu-entry {
+  margin-top: 20rpx;
+  height: 80rpx;
+  border-radius: 999rpx;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-size: 27rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu-entry:active {
+  opacity: 0.85;
+}
+
+.sheet-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: rgba(43, 38, 34, 0.32);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.sheet-mask-on {
+  opacity: 1;
+  visibility: visible;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  height: 58vh;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--bg);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: 0 -8rpx 32rpx rgba(90, 70, 50, 0.12);
+  transform: translateY(102%);
+  transition: transform 0.24s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.sheet-on {
+  transform: translateY(0);
+}
+
+.sheet-head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 32rpx 32rpx 20rpx;
+}
+
+.sheet-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.sheet-sub {
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+.sheet-body {
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  padding: 0 32rpx;
+}
+
+.menu-choice {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 22rpx 24rpx;
+  margin-bottom: 14rpx;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.menu-choice-check {
+  flex: 0 0 40rpx;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  border: 2rpx solid var(--line);
+  color: #fff;
+  font-size: 24rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu-choice-on .menu-choice-check {
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+.menu-choice-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-choice-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-choice-count {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+.sheet-empty {
+  padding: 80rpx 0;
+  text-align: center;
+  font-size: 25rpx;
+  color: var(--text-3);
+}
+
+.sheet-foot {
+  flex: none;
+  padding: 20rpx 32rpx 24rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.sheet-new {
+  width: 100%;
+}

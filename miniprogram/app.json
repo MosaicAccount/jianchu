@@ -3,7 +3,9 @@
     "pages/home/home",
     "pages/search/search",
     "pages/random/random",
-    "pages/favorites/favorites"
+    "pages/favorites/favorites",
+    "pages/menu/menu",
+    "pages/menu-pick/menu-pick"
   ],
   "subpackages": [
     {

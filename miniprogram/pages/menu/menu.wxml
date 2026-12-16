@@ -1,0 +1,83 @@
+<view wx:if="{{notFound}}" class="page">
+  <view class="empty">
+    <view class="empty-emoji">🍽</view>
+    <view class="empty-title">没有找到这份食单</view>
+    <view class="empty-desc">它可能已经被删除了</view>
+    <view class="btn btn-ghost empty-btn" bindtap="onGoBack">返回</view>
+  </view>
+</view>
+
+<view wx:else class="page menu-page">
+  <view class="menu-head">
+    <view class="menu-title">{{menuName}}</view>
+    <view class="menu-sub">共 {{total}} 道菜</view>
+    <view class="menu-ops">
+      <view class="menu-op" bindtap="onRename">重命名</view>
+      <view class="menu-op menu-op-danger" bindtap="onDelete">删除食单</view>
+    </view>
+  </view>
+
+  <view wx:if="{{total}}" class="wrap groups">
+    <view wx:for="{{groups}}" wx:for-item="group" wx:key="gi" class="group-card">
+      <view wx:if="{{group.title}}" class="group-title">{{group.title}}</view>
+      <view
+        wx:for="{{group.dishes}}"
+        wx:for-item="dish"
+        wx:for-index="di"
+        wx:key="idx"
+        class="dish"
+      >
+        <view class="dish-body rr-row" data-id="{{dish.id}}" bindtap="onOpenDetail">
+          <view class="rr-thumb">
+            <image
+              wx:if="{{dish.thumb}}"
+              class="rr-img"
+              src="{{dish.thumb}}"
+              mode="aspectFill"
+              lazy-load
+            />
+            <view wx:else class="rr-fallback">
+              <text class="rr-emoji">{{dish.catEmoji}}</text>
+            </view>
+          </view>
+          <view class="rr-body">
+            <view class="rr-name">{{dish.n}}</view>
+            <view class="rr-meta">
+              <text class="lv lv-{{dish.d}}">{{dish.d}} 星 · {{dish.levelText}}</text>
+              <text wx:if="{{dish.timeText}}" class="rr-time">⏱ {{dish.timeText}}</text>
+            </view>
+            <view class="rr-cat">{{dish.catName}}</view>
+          </view>
+        </view>
+        <view
+          class="dish-remove"
+          data-group="{{group.gi}}"
+          data-idx="{{dish.idx}}"
+          catchtap="onRemoveDish"
+        >移除</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="empty">
+    <view class="empty-emoji">🍽</view>
+    <view class="empty-title">这份食单还是空的</view>
+    <view class="empty-desc">从菜谱库里挑几道想做的菜加进来</view>
+  </view>
+
+  <view class="bottom-space"></view>
+  <view class="actions">
+    <view class="btn btn-primary act-add" bindtap="onOpenPicker">+ 添加菜谱</view>
+  </view>
+
+  <name-dialog
+    visible="{{nameDialogOpen}}"
+    title="重命名食单"
+    desc="改一个更容易记住的名字"
+    placeholder="食单名称"
+    confirm-text="保存"
+    value="{{nameDialogValue}}"
+    bind:confirm="onRenameConfirm"
+    bind:cancel="onRenameCancel"
+  />
+</view>
