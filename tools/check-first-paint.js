@@ -311,6 +311,11 @@ for (const p of TAB_PAGES) {
 // ---------- 5. 随机页首帧 ----------
 
 {
+  // 前面的收藏页测试留了两条收藏；随机抽到同一道菜时 toggle 会变成取消收藏，
+  // 让后面的「收藏态已更新」断言偶发失败，这里先清空收藏做隔离
+  storage['jianchu:favorites'] = []
+  appInstance.loadFavorites()
+
   const cfg = loadPage('pages/random/random.js')
   const d = cfg.data
   check('random: plan 首帧非空', d.plan.length > 0, `plan=${d.plan.length}`)
