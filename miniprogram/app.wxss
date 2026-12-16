@@ -44,6 +44,20 @@ view, text, scroll-view, image, button, input {
   box-sizing: border-box;
 }
 
+/* 输入框聚焦时不画浏览器 / 本地预览默认的外框：
+   它是一圈直角矩形，会破坏圆角输入框的造型；需要聚焦提示时由外层容器负责。
+   预览器把 input 渲染为 wx-input > input 两层，绿框落在外层容器上，
+   所以 input 标签与输入框类上的 .sb-input / .nd-input 都要清掉 */
+input,
+.sb-input,
+.nd-input,
+.sb-input input,
+.nd-input input {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
 /* ---------- 通用容器 ---------- */
 
 .page {
