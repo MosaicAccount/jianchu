@@ -7,7 +7,7 @@
  */
 
 // levelText 既是工具函数名又是 data 字段名，改名避免读起来打结
-const { duration, levelText: levelOf } = require('../../utils/util')
+const { duration, levelText: levelOf, highlight } = require('../../utils/util')
 
 Component({
   options: {
@@ -21,6 +21,8 @@ Component({
     // 分类名与 emoji，由父页面传入，避免组件内重复查表
     catName: { type: String, value: '' },
     catEmoji: { type: String, value: '🍽' },
+    // 搜索关键词（可含同义词），只有搜索页会传；不传时菜名原样展示
+    highlightTerms: { type: Array, value: [] },
   },
 
   data: {
@@ -28,16 +30,20 @@ Component({
     levelText: '',
     lvClass: 'lv-3',
     thumb: '',
+    nameSegs: [],
   },
 
   observers: {
-    item(v) {
+    'item, highlightTerms'(v, terms) {
       if (!v) return
+      // key 写在片段上，避免 wx:key 用 index 时开发者工具告警
+      const nameSegs = highlight(v.n, terms || []).map((seg, i) => ({ ...seg, key: i }))
       this.setData({
         timeText: duration(v.t),
         levelText: levelOf(v.d),
         lvClass: `lv-${v.d}`,
         thumb: getApp().thumbUrl(v.img),
+        nameSegs,
       })
     },
   },

@@ -46,18 +46,156 @@
   justify-content: center;
 }
 
-/* ---------- 筛选 ---------- */
-
-/* 胶囊本体样式在 app.wxss 的「筛选胶囊」段，这里只管布局 */
-
-.filters {
-  /* 热门关键词撤掉后，搜索框下面直接是胶囊行，上边距给足一点才不显得挤 */
-  padding: 20rpx 0 4rpx;
+/* 搜索前页与结果态始终挂载，只切显隐，避免整块销毁重建闪一帧 */
+.view-off {
+  display: none;
 }
 
-.filter-row {
-  white-space: nowrap;
-  padding: 6rpx 0;
+/* ---------- 搜索前页 ---------- */
+
+.pre {
+  padding: 12rpx 32rpx 56rpx;
+}
+
+.pre-section {
+  margin-top: 36rpx;
+}
+
+.pre-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 4rpx 16rpx;
+}
+
+.pre-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--text-2);
+  letter-spacing: 1rpx;
+}
+
+.pre-sub {
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+.pre-action {
+  font-size: 23rpx;
+  color: var(--brand);
+}
+
+.pre-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.recent-chip {
+  padding: 12rpx 26rpx;
+  background: var(--card);
+  border-radius: 999rpx;
+  box-shadow: var(--shadow);
+  font-size: 25rpx;
+  color: var(--text-2);
+}
+
+/* 食材入口：白底胶囊 + 命中数量，按数量从多到少排，命中多的先被看到 */
+.ing-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.ing-chip {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+  padding: 14rpx 24rpx;
+  background: var(--card);
+  border-radius: 999rpx;
+  box-shadow: var(--shadow);
+}
+
+.ing-chip-hover {
+  opacity: 0.72;
+}
+
+.ing-chip-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ing-chip-count {
+  font-size: 21rpx;
+  color: var(--text-3);
+}
+
+/* 快捷入口：整张白卡里的四行场景，比一排胶囊更能说清「点了会得到什么」 */
+.intent-list {
+  padding: 0 24rpx;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.intent {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.intent:last-child {
+  border-bottom: none;
+}
+
+.intent-hover {
+  opacity: 0.72;
+}
+
+.intent-emoji {
+  flex: 0 0 64rpx;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background: var(--bg-sunken);
+  font-size: 32rpx;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.intent-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.intent-label {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.intent-desc {
+  margin-top: 2rpx;
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+.intent-count {
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+.intent-arrow {
+  font-size: 30rpx;
+  line-height: 1;
+  color: var(--text-3);
 }
 
 /* ---------- 结果条 ---------- */
@@ -66,18 +204,55 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16rpx;
   padding: 20rpx 32rpx 4rpx;
 }
 
 .result-text {
+  flex: 1;
+  min-width: 0;
   font-size: 25rpx;
   color: var(--text-2);
 }
 
-.result-reset {
-  font-size: 25rpx;
-  color: var(--brand);
+.filter-btn {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  max-width: 340rpx;
+  padding: 10rpx 22rpx;
+  background: var(--card);
+  border-radius: 999rpx;
+  box-shadow: var(--shadow);
+}
+
+.filter-btn-on {
+  background: var(--brand-soft);
+  box-shadow: none;
+}
+
+.filter-btn-label {
+  font-size: 23rpx;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-btn-on .filter-btn-label {
+  color: var(--brand-deep);
   font-weight: 600;
+}
+
+.filter-btn-caret {
+  font-size: 20rpx;
+  line-height: 1;
+  color: var(--text-3);
+}
+
+.filter-btn-on .filter-btn-caret {
+  color: var(--brand-deep);
 }
 
 /* ---------- 列表 ---------- */
@@ -86,31 +261,23 @@
   padding-top: 16rpx;
 }
 
-.result-item {
-  position: relative;
+/* 结果外卡片壳，与 components/recipe-card 的外壳保持一致；行内用 app.wxss 的 rr-* */
+.result-card {
+  padding: 20rpx 24rpx;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  margin-bottom: 20rpx;
 }
 
-.ing-hit {
-  display: flex;
-  align-items: center;
-  gap: 10rpx;
-  flex-wrap: wrap;
-  margin: -8rpx 0 20rpx 24rpx;
-  padding-left: 12rpx;
-  border-left: 4rpx solid var(--brand-soft);
+.result-card-hover {
+  transform: scale(0.985);
+  opacity: 0.92;
 }
 
-.ing-hit-label {
-  font-size: 21rpx;
-  color: var(--text-3);
-}
-
-.ing-hit-tag {
-  font-size: 21rpx;
+/* 搜索命中字：只换品牌色，和首页 / 随机页卡片同一套规则 */
+.hl {
   color: var(--brand-deep);
-  background: var(--brand-soft);
-  padding: 2rpx 12rpx;
-  border-radius: 999rpx;
 }
 
 .more {
@@ -123,4 +290,106 @@
 .empty-btn {
   margin: 40rpx auto 0;
   width: 260rpx;
+}
+
+/* ---------- 筛选弹层（与随机页同一套视觉） ---------- */
+
+.sheet-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: rgba(43, 38, 34, 0.32);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.sheet-mask-on {
+  opacity: 1;
+  visibility: visible;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  /* 固定高度而不是只给 max-height：否则 scroll-view 按内容撑开，底部按钮会被内容盖住 */
+  height: 76vh;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--bg);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: 0 -8rpx 32rpx rgba(90, 70, 50, 0.12);
+  transform: translateY(102%);
+  transition: transform 0.24s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.sheet-on {
+  transform: translateY(0);
+}
+
+.sheet-head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 32rpx 32rpx 20rpx;
+}
+
+.sheet-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.sheet-count {
+  font-size: 23rpx;
+  color: var(--text-3);
+}
+
+.sheet-body {
+  /* height:0 让 flex 决定最终高度，scroll-view 拿到确定高度后才会真正滚动 */
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  padding: 0 32rpx;
+}
+
+.sheet-group {
+  padding: 16rpx 0 20rpx;
+}
+
+.sheet-key {
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-bottom: 12rpx;
+}
+
+/* 弹层里条件全部铺开换行，不再横向滑动，一眼看全 */
+.sheet-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.sheet-foot {
+  flex: none;
+  display: flex;
+  gap: 20rpx;
+  padding: 20rpx 32rpx 24rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.sheet-reset {
+  flex: 0 0 200rpx;
+}
+
+.sheet-done {
+  flex: 1;
 }

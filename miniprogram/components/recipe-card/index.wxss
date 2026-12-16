@@ -16,3 +16,8 @@
   transform: scale(0.985);
   opacity: 0.92;
 }
+
+/* 搜索命中字：只换品牌色，不加底色块，避免打断标题的行高与节奏 */
+.hl {
+  color: var(--brand-deep);
+}

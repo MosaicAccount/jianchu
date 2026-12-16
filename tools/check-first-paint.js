@@ -139,12 +139,17 @@ for (const p of TAB_PAGES) {
 // ---------- 3. 搜索页首帧 ----------
 
 {
+  delete storage['jianchu:searches']
   const cfg = loadPage('pages/search/search.js')
   const d = cfg.data
-  check('search: list 首帧非空', d.list.length > 0, `list=${d.list.length}`)
+  check('search: 首帧为搜索前页（不铺全量列表）',
+    d.list.length === 0 && d.filtering === false, `list=${d.list.length}, filtering=${d.filtering}`)
   check('search: categories 首帧非空', d.categories.length > 1, `cats=${d.categories.length}`)
-  check('search: total 正确', d.total === appInstance.globalData.recipes.length, `total=${d.total}`)
-  check('search: filtering 首帧为 false', d.filtering === false)
+  check('search: 食材入口首帧非空', d.hotIngredients.length > 0, `ing=${d.hotIngredients.length}`)
+  check('search: 食材入口都带命中数', d.hotIngredients.every((x) => x.count > 0))
+  check('search: 快捷入口首帧非空', d.quickIntents.length > 0, `intents=${d.quickIntents.length}`)
+  check('search: 快捷入口都带命中数', d.quickIntents.every((x) => x.count > 0))
+  check('search: 最近搜索首帧为数组', Array.isArray(d.recentSearches))
 
   const inst = instantiate(cfg)
   const c = countSetData(inst)
@@ -158,8 +163,79 @@ for (const p of TAB_PAGES) {
   cfg.onConfirm.call(inst, { detail: { value: '鸡蛋' } })
   check('search: 搜「鸡蛋」有结果', inst.data.list.length > 0, `list=${inst.data.list.length}`)
   check('search: 搜「鸡蛋」filtering=true', inst.data.filtering === true)
-  check('search: 搜「鸡蛋」有食材命中', Object.keys(inst.data.ingHits).length > 0,
-    `hits=${Object.keys(inst.data.ingHits).length}`)
+  check('search: 搜「鸡蛋」也命中食材匹配的菜',
+    inst.data.list.some((r) => r.n.indexOf('鸡蛋') < 0 &&
+      (r.ing || []).concat(r.opt || []).some((x) => x.indexOf('鸡蛋') > -1)))
+  check('search: 搜「鸡蛋」记入最近搜索',
+    inst.data.recentSearches[0] === '鸡蛋' && storage['jianchu:searches'][0] === '鸡蛋')
+  check('search: 结果带高亮词', inst.data.searchTerms.indexOf('鸡蛋') > -1,
+    inst.data.searchTerms.join(','))
+
+  // 同义词：搜「番茄」要能搜到写成「西红柿」的菜谱
+  cfg.onConfirm.call(inst, { detail: { value: '番茄' } })
+  check('search: 搜「番茄」扩展出「西红柿」',
+    inst.data.searchTerms.indexOf('番茄') > -1 && inst.data.searchTerms.indexOf('西红柿') > -1,
+    inst.data.searchTerms.join(','))
+  check('search: 搜「番茄」能命中写成西红柿的菜',
+    inst.data.list.some((r) => r.n.indexOf('西红柿') > -1 ||
+      (r.ing || []).concat(r.opt || []).some((x) => x.indexOf('西红柿') > -1)))
+
+  // 清空关键词回到搜索前页，而不是重新铺全量列表
+  cfg.onClear.call(inst)
+  check('search: 清空关键词回到搜索前页',
+    inst.data.filtering === false && inst.data.list.length === 0)
+  check('search: 清空关键词保留历史', inst.data.recentSearches[0] === '番茄',
+    inst.data.recentSearches.join('/'))
+
+  // 其他入口改了历史，onShow 应该同步
+  storage['jianchu:searches'] = ['土豆']
+  c.n = 0
+  cfg.onShow.call(inst)
+  check('search: 历史变化时 onShow 同步',
+    c.n === 1 && inst.data.recentSearches[0] === '土豆', `setData x${c.n}`)
+
+  // 搜索前页：点食材 / 点快捷入口 / 筛选弹层 / 清空历史
+  {
+    delete storage['jianchu:searches']
+    const cfg2 = loadPage('pages/search/search.js')
+    const s = instantiate(cfg2)
+    cfg2.onLoad.call(s)
+    const c2 = countSetData(s)
+    cfg2.onTapIngredient.call(s, { currentTarget: { dataset: { kw: '番茄' } } })
+    check('search: 点食材只触发一次 setData（避免空列表闪一下）',
+      c2.n === 1, `setData x${c2.n}`)
+    check('search: 点食材直接出结果',
+      s.data.submitted === '番茄' && s.data.filtering === true && s.data.list.length > 0,
+      `list=${s.data.list.length}`)
+    check('search: 点食材记入最近搜索',
+      s.data.recentSearches[0] === '番茄' && storage['jianchu:searches'][0] === '番茄')
+
+    c2.n = 0
+    cfg2.onTapIntent.call(s, { currentTarget: { dataset: { id: 'quick15' } } })
+    check('search: 快捷入口只触发一次 setData',
+      c2.n === 1, `setData x${c2.n}`)
+    check('search: 快捷入口清掉关键词并出结果',
+      s.data.submitted === '' && s.data.filtering === true && s.data.total > 0 && s.data.filterDirty === true,
+      `total=${s.data.total}`)
+    check('search: 快捷入口结果都满足耗时条件',
+      s.data.list.every((r) => r.t <= 15))
+
+    cfg2.onOpenFilter.call(s)
+    check('search: 可打开筛选弹层', s.data.filterOpen === true)
+    cfg2.onSelectCat.call(s, { currentTarget: { dataset: { id: 'vegetable_dish' } } })
+    check('search: 弹层内切分类不关闭弹层且结果收窄',
+      s.data.filterOpen === true && s.data.list.every((r) => r.c === 'vegetable_dish'),
+      `list=${s.data.list.length}`)
+    cfg2.onResetFilter.call(s)
+    check('search: 重置筛选后回到搜索前页',
+      s.data.filtering === false && s.data.filterOpen === false && s.data.list.length === 0)
+
+    s.setData({ recentSearches: ['番茄', '土豆'] })
+    storage['jianchu:searches'] = ['番茄', '土豆']
+    cfg2.onClearHistory.call(s)
+    check('search: 清空最近搜索',
+      s.data.recentSearches.length === 0 && storage['jianchu:searches'].length === 0)
+  }
 
   // 回归：输入防抖期间切分类，必须用输入框里的新词。
   // 旧实现用还没落定的 submitted 先搜一次，素菜 + 旧词「牛肉」= 0 条，

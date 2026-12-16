@@ -1,7 +1,4 @@
 {
   "navigationBarTitleText": "搜索菜谱",
-  "backgroundColorContent": "#FFF6EE",
-  "usingComponents": {
-    "recipe-card": "/components/recipe-card/index"
-  }
+  "backgroundColorContent": "#FFF6EE"
 }

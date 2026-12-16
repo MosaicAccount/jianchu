@@ -33,24 +33,39 @@ function durationBucket(mins) {
   return 'long'
 }
 
-/** 高亮搜索关键词，返回 [{t, hit}] 片段数组 */
+/**
+ * 高亮搜索关键词，返回 [{t, hit}] 片段数组。
+ * keyword 支持传字符串或字符串数组（同义词展开后的多个词），相邻命中会合并成一段。
+ */
 function highlight(text, keyword) {
-  if (!keyword) return [{ t: text, hit: false }]
-  const lower = text.toLowerCase()
-  const kw = keyword.toLowerCase()
+  const src = text || ''
+  const terms = (Array.isArray(keyword) ? keyword : [keyword])
+    .map((x) => (x == null ? '' : String(x).toLowerCase()))
+    .filter(Boolean)
+  if (!terms.length) return [{ t: src, hit: false }]
+
+  const lower = src.toLowerCase()
+  const marked = new Array(src.length).fill(false)
+  terms.forEach((term) => {
+    let from = 0
+    while (from <= lower.length - term.length) {
+      const idx = lower.indexOf(term, from)
+      if (idx < 0) break
+      for (let k = idx; k < idx + term.length; k++) marked[k] = true
+      from = idx + term.length
+    }
+  })
+
   const out = []
   let i = 0
-  while (i < text.length) {
-    const idx = lower.indexOf(kw, i)
-    if (idx < 0) {
-      out.push({ t: text.slice(i), hit: false })
-      break
-    }
-    if (idx > i) out.push({ t: text.slice(i, idx), hit: false })
-    out.push({ t: text.slice(idx, idx + kw.length), hit: true })
-    i = idx + kw.length
+  while (i < src.length) {
+    const hit = marked[i]
+    let j = i + 1
+    while (j < src.length && marked[j] === hit) j++
+    out.push({ t: src.slice(i, j), hit })
+    i = j
   }
-  return out.filter((x) => x.t)
+  return out
 }
 
 /** 轻提示 */

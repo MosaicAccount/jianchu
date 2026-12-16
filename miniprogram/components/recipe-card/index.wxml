@@ -17,7 +17,9 @@
   </view>
 
   <view class="rr-body">
-    <view class="rr-name">{{item.n}}</view>
+    <view class="rr-name">
+      <text wx:for="{{nameSegs}}" wx:key="key" class="{{item.hit ? 'hl' : ''}}">{{item.t}}</text>
+    </view>
 
     <view class="rr-meta">
       <text class="lv {{lvClass}}">{{item.d}} 星 · {{levelText}}</text>
